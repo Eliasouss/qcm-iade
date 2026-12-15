@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM IADE semestre 1</title>
+<meta name="claude:search" content="Application d'entraînement aux QCM et questions vrai/faux pour les études d'infirmier anesthésiste (IADE), semestre 1. Modes entraînement, examen blanc chronométré, révision du jour en répétition espacée (une question ratée revient après 1, 3, 7, 15 puis 30 jours), calculs de doses générés à l'infini (bolus en mg/kg, débits de seringue, dilutions, demi-vie, volume de distribution, anesthésiques locaux) entraînement à l'interprétation ECG sur des tracés DII générés à chaque question (bradycardies et BAV, FA, flutter, TV, torsades, FV, ischémie, dyskaliémies, pacemaker, parasites), et tableaux à remplir corrigés case par case (hypnotiques, morphiniques, curares, halogénés, antidotes, PSL, ABO, EEG). Statistiques de progression, points faibles et couverture de la banque ; progression synchronisée entre appareils avec le compte Claude. Interface sombre inspirée d'un moniteur d'anesthésie, avec un mot humoristique du MAR de garde à la fin de chaque série.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07100f;--card:#0d1a19;--card2:#0f2220;--ink:#e3efed;--mut:#9db4b1;--line:#1a3532;--t:#4fe3c1;--td:#4fe3c1;--tl:#10302b;--ok:#4fe3c1;--okl:#0f2c26;--ko:#ff7a8a;--kol:#2c1219;--amb:#f2d45a;--ambl:#1b1a0c;--blue:#7fb6ff;--bluel:#0f1d33;--on:#04201b;--hd:'Space Grotesk',Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+h1,h2,h3{line-height:1.15;margin:0;font-family:var(--hd)}
+.btn{min-height:44px;padding:10px 22px;border-radius:10px;border:0;background:var(--t);color:var(--on);font-weight:700}
+.btn.sec{background:var(--tl);color:var(--t)}
+.btn:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.sync{font-size:12.5px!important;margin-top:4px!important;color:var(--mut)}
+.sync.on{color:var(--t)}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+.ft{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14.5px}
+.ft th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding:0 8px}
+.ft tbody th{font-family:var(--hd);color:var(--ink);font-size:15px;text-transform:none;letter-spacing:0;padding:8px;vertical-align:top;min-width:120px}
+.ft td{padding:4px 6px;vertical-align:top}
+.ft select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:0 8px;font-size:14.5px}
+.ft td.good select{border-color:var(--ok);background:var(--okl)}
+.ft td.bad select{border-color:var(--ko);background:var(--kol)}
+.ft td .fix{display:block;font-size:13px;color:var(--ok);margin-top:4px}
+@media(max-width:720px){.ft thead{display:none}.ft,.ft tbody,.ft tr,.ft th,.ft td{display:block;width:100%}.ft tr{border:1px solid var(--line);border-radius:12px;padding:6px 4px;margin-bottom:10px}.ft td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);margin:2px 0 4px}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.chart svg{width:100%;height:auto;display:block}
+.chart p{font-size:14px;color:var(--mut);margin:8px 0 0}
+.boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center}
+.boxes div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 4px}
+.boxes b{display:block;font-family:var(--hd);font-size:26px;color:var(--amb)}
+.boxes span{font-size:12px;color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;margin:0}
+.ecg{margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#06100f}
+.ecgw{overflow-x:auto}
+.ecgw svg{display:block;width:100%;min-width:640px;height:auto}
+.ecgm{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 12px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+.ecgm b{color:var(--t);font-family:var(--hd);font-size:15px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07100f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QCM IADE">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+.pwa{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:560px;margin:0 auto;background:var(--card2);border:1px solid var(--t);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14.5px}
+.pwa p{margin:0;flex:1}.pwa .btn{min-height:40px;padding:8px 16px}
+.pwa .x{background:none;border:0;color:var(--mut);font-size:22px;min-width:40px;min-height:40px}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);padding:22px 0 20px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand svg{flex:none}
+header h1{font-size:clamp(26px,4.5vw,38px);font-weight:700}
+header p{margin:6px 0 0;color:var(--mut);max-width:66ch;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column-reverse}
+.kpi b{font-family:var(--hd);font-size:38px;line-height:1.05;font-weight:700;color:var(--t)}
+.kpi span{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t)}
+.kpi:nth-child(2) b,.kpi:nth-child(2) span{color:var(--blue)}
+.kpi:nth-child(3) b,.kpi:nth-child(3) span{color:var(--amb)}
+.kpi:nth-child(4) b,.kpi:nth-child(4) span{color:var(--ko)}
+.kpi b small{font-size:18px;margin-left:3px}
+.kpi em{font-style:normal;font-size:12px;color:var(--mut);order:-1}
+</style>
+<header><div class="wrap">
+<div class="brand"><svg width="120" height="28" viewBox="0 0 120 28" fill="none" aria-hidden="true"><path d="M0 16h28l5-12 8 22 6-14 4 4h69" stroke="#4fe3c1" stroke-width="2.4" stroke-linejoin="round"/></svg><h1>QCM IADE · semestre 1</h1></div>
+<p>Entraîne-toi sur tes cours, au format des annales : QCM à une ou plusieurs réponses, vrai/faux, cas cliniques, calculs de doses, interprétation ECG et tableaux à remplir.</p>
+<p id="sync" class="sync">Progression enregistrée sur cet appareil</p>
+<div class="kpis" id="kpis"><div class="kpi"><b>…</b><span>chargement</span></div></div>
+</div></header>
+
+<style>
+main{padding:22px 0 48px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.panel h2{font-size:19px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mode[data-m=rev] span.due{color:var(--amb);font-weight:600}
+.mode{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px 14px;text-align:left;min-height:44px}
+.mode b{display:block;font-family:var(--hd);color:var(--ink)}
+.mode span{font-size:13px;color:var(--mut)}
+.mode[aria-pressed=true]{border-color:var(--t);background:var(--tl)}
+.mode[aria-pressed=true] b{color:var(--t)}
+@media(max-width:620px){.modes{grid-template-columns:1fr 1fr}.mode span{font-size:12px}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:8px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--t);border-color:var(--t);color:var(--on);font-weight:600}
+.grp{margin-top:16px}
+.grp h3{font-size:15px;color:var(--ink);display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.grp h3 button{border:0;background:none;color:var(--t);font-size:13px;font-weight:600;min-height:32px;font-family:Inter,sans-serif}
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.course{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;min-height:44px;cursor:pointer;font-size:14px}
+.course:has(input:checked){border-color:#24564f}
+.course input{width:18px;height:18px;accent-color:var(--t);flex:none}
+.course .nm{flex:1}
+.course small{color:var(--mut);font-size:12px;white-space:nowrap;font-family:var(--hd)}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--t)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:4px}
+.opts label{font-size:14px;color:var(--mut);display:block}
+.opts select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:0 10px;margin-top:4px;font-size:16px}
+.cb{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px;color:var(--ink)!important}
+.cb input{width:18px;height:18px;accent-color:var(--t)}
+.start{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 12px}
+.start p{margin:0;color:var(--mut);font-size:14px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+</style>
+<main class="wrap">
+<section id="setup">
+<div class="panel">
+<h2>Mode</h2>
+<div class="modes" id="modes">
+<button class="mode" data-m="train" aria-pressed="true"><b>Entraînement</b><span>Correction et explication après chaque question</span></button>
+<button class="mode" data-m="exam" aria-pressed="false"><b>Examen blanc</b><span>Chronomètre, correction à la fin</span></button>
+<button class="mode" data-m="rev" aria-pressed="false"><b>Révision du jour</b><span id="errcount">Répétition espacée de tes erreurs</span></button>
+<button class="mode" data-m="calc" aria-pressed="false"><b>Calculs de doses</b><span>Exercices générés à l'infini</span></button>
+<button class="mode" data-m="ecg" aria-pressed="false"><b>Interprétation ECG</b><span>Tracés générés, DII au scope</span></button>
+<button class="mode" data-m="tab" aria-pressed="false"><b>Tableaux à remplir</b><span>Corrigés case par case</span></button>
+<button class="mode" data-m="stats" aria-pressed="false"><b>Statistiques</b><span>Progression et points faibles</span></button>
+</div>
+</div>
+<div class="panel" id="pick">
+<h2>Cours</h2>
+<div class="row" id="themes"></div>
+<div id="groups"></div>
+</div>
+<div class="panel" id="revp" hidden>
+<h2>Révision du jour</h2>
+<p id="revtxt" style="margin:0 0 8px;color:var(--mut);font-size:14px"></p>
+<label class="cb"><input type="checkbox" id="revall">Inclure aussi les questions prévues plus tard (toutes mes erreurs en cours)</label>
+<p class="note">Chaque question ratée revient le lendemain. Réussie le jour prévu, elle revient après 3 jours, puis 7, 15 et 30 jours ; après une 5ᵉ réussite, elle est considérée comme acquise. Une nouvelle erreur la remet à J+1.</p>
+</div>
+<div class="panel" id="calcp" hidden>
+<h2>Types de calculs</h2>
+<div class="row" id="calcs"></div>
+<p class="note">Valeurs tirées au hasard à chaque question : la posologie, la concentration ou la dose maximale sont données dans l'énoncé, l'exercice porte sur le calcul. La correction détaille chaque étape.</p>
+</div>
+<div class="panel" id="ecgp" hidden>
+<h2>Familles de tracés</h2>
+<div class="row" id="ecgs"></div>
+<p class="note">Tracés en DII générés à chaque question, d'après le cours « ECG appliqué au bloc opératoire » : bradycardies et BAV, tachycardies et arrêt, ischémie, troubles ioniques, pacemaker, alternance électrique et parasites. Les tracés sont schématiques : ils reprennent les critères du cours, pas l'aspect exact d'un vrai scope.</p>
+</div>
+<div class="panel" id="tabp" hidden>
+<h2>Tableaux</h2>
+<div class="row" id="tabs"></div>
+<p class="note">Chaque case se remplit avec un menu déroulant ; la correction se fait case par case, avec la bonne réponse sous chaque erreur.</p>
+</div>
+<div id="statsp" hidden></div>
+<div class="panel" id="optp">
+<h2>Options</h2>
+<div class="opts">
+<div><label for="nb">Nombre de questions</label><select id="nb"><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option><option value="60">60</option><option value="9999">Toutes</option></select></div>
+<div id="scorebox"><label for="score">Notation</label><select id="score"><option value="all">Tout ou rien par QCM</option><option value="part">Points partiels par proposition</option></select></div>
+<div id="typesbox"><span style="font-size:14px;color:var(--mut)">Types de questions</span>
+<label class="cb"><input type="checkbox" id="tq" checked>QCM (une ou plusieurs réponses)</label>
+<label class="cb"><input type="checkbox" id="tv" checked>Vrai / faux</label>
+</div>
+</div>
+<p class="note">Questions rédigées à partir de tes fiches de cours ; le format et les cas cliniques s'inspirent des annales S1 des promotions 2024-2026 et 2025-2027.</p>
+</div>
+<div class="start" id="startbar"><p id="avail">…</p><button class="btn" id="go">Commencer</button></div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mut);font-family:var(--hd);font-weight:600}
+#timer{color:var(--amb)}
+.top button{border:0;background:none;color:var(--ko);font-weight:600;min-height:44px}
+.prog{display:flex;gap:3px;height:10px;margin-bottom:14px}
+.prog i{flex:1;border-radius:2px;background:var(--line);transition:background .2s}
+.prog i.g{background:var(--ok);box-shadow:0 0 8px rgba(79,227,193,.45)}
+.prog i.p{background:var(--amb)}
+.prog i.b{background:var(--ko)}
+.prog i.d{background:var(--blue)}
+.prog i.c{background:transparent;box-shadow:inset 0 0 0 2px var(--t)}
+.prog.flat{gap:0;border-radius:5px;overflow:hidden;background:var(--line)}
+.prog.flat i{flex:none;background:var(--t);border-radius:5px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:-6px 0 14px;font-size:12px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.tag{display:inline-block;font-size:12px;background:none;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:2px 9px;margin:0 6px 10px 0}
+.tag.k{color:var(--amb);border-color:#4a431a}
+.vig{background:var(--bluel);border:1px solid #1f3a5f;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.vig b{color:var(--blue);display:block;margin-bottom:2px;font-family:var(--hd)}
+.q{font-family:var(--hd);font-size:22px;font-weight:600;line-height:1.3;margin:2px 0 16px}
+.ans{display:grid;gap:10px}
+.a{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:13px 14px;min-height:48px;font-size:15.5px}
+.a:hover:not(:disabled){border-color:#2b5a54}
+.a .l{flex:none;width:20px;font-family:var(--hd);font-weight:700;font-size:15px;color:#6f8b88}
+.a.on{border-color:var(--t);background:var(--tl)}
+.a.on .l{color:var(--t)}
+.a.good{border-color:var(--ok);background:var(--okl)}.a.good .l{color:var(--ok)}
+.a.bad{border-color:var(--ko);background:var(--kol)}.a.bad .l{color:var(--ko)}
+.a.miss{border-color:var(--amb);border-style:dashed}.a.miss .l{color:var(--amb)}
+.a .st{margin-left:auto;font-size:12px;font-weight:700;white-space:nowrap;padding-left:6px;text-transform:lowercase}
+.a.good .st{color:var(--ok)}.a.bad .st{color:var(--ko)}.a.miss .st{color:var(--amb)}
+.vf{grid-template-columns:1fr 1fr}
+.vf .a{justify-content:center;font-weight:600;font-family:var(--hd)}
+.fb{margin-top:16px;border-radius:12px;padding:13px 15px;font-size:15px;line-height:1.5}
+.fb.ok{background:var(--okl);color:#d4f5ec}.fb.ok b{color:var(--ok)}
+.fb.ko{background:var(--ambl);color:#f3ecc4}.fb.ko b{color:var(--amb)}
+.roast{margin:14px 0 0;padding:13px 15px;border-radius:12px;background:var(--ambl);color:var(--ink);font-size:15px;line-height:1.5}
+.roast b{display:block;color:var(--amb);font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+.fb b{display:block;margin-bottom:2px;font-family:var(--hd)}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+</style>
+<section id="quiz" hidden>
+<div class="top"><span id="count"></span><span id="timer"></span><button id="quit">Arrêter</button></div>
+<div class="prog" id="segs" aria-hidden="true"></div><div class="legend" id="legend"></div>
+<div class="panel" id="qcard"></div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+@media(max-width:720px){.res{grid-template-columns:1fr}}
+.big{font-family:var(--hd);font-size:72px;font-weight:700;color:var(--t);line-height:1}
+.big small{font-size:24px;color:var(--mut)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 120px 46px;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.line b{font-family:var(--hd)}
+.line .bar{height:8px;margin:0}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev .q{font-size:17px;margin:2px 0 8px}
+.rev ul{margin:0;padding-left:18px;font-size:14.5px}
+.rev li.g{color:var(--ok);font-weight:600}
+.rev li.x{color:var(--ko)}
+.rev p{font-size:14px;color:var(--mut);margin:8px 0 0}
+</style>
+<section id="results" hidden>
+<div class="res">
+<div class="panel"><h2>Résultat</h2><div class="big" id="sc"></div><p id="scd" style="color:var(--mut);font-size:14px"></p><p id="roast" class="roast" hidden></p>
+<div class="acts" style="justify-content:flex-start"><button class="btn" id="again">Nouvelle série</button><button class="btn sec" id="redo">Revoir mes erreurs</button></div></div>
+<div class="panel"><h2>Par cours</h2><div id="bycourse"></div></div>
+</div>
+<div class="panel"><h2 id="revt">Corrections</h2><div id="review"></div></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const THEMES=["Biologie cellulaire","Physiologie","Pharmacologie","Fiches d'identité des médicaments","Techniques et matériel","Anesthésie selon l'intervention","Anesthésie selon le terrain","Vigilances et transfusion","Cas cliniques"];
+const L="ABCDEFGH";
+const INT=[1,3,7,15,30];
+let DATA=[],BYID={},TABLES=[],mode="train",sel=new Set(),S=null,timerId=null;
+let store={err:{},st:{},sr:{},seen:{},h:{},tb:{},er:{},t:0};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem("iadeqcm1")||"{}"))}catch(e){}
+let KP=[0,0,0];
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=()=>dkey(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
+function norm(){for(const k of ["err","st","sr","seen","h","tb","er"])if(!store[k]||typeof store[k]!=="object")store[k]={};
+  // anciennes « erreurs » → répétition espacée, à revoir dès aujourd'hui
+  for(const id of Object.keys(store.err)){if(!store.sr[id])store.sr[id]={b:0,d:today()}}
+  store.err={};}
+norm();
+function streak(){const sk=store.sk;if(!sk)return{n:0,best:0};const t=new Date(),y=new Date(t);y.setDate(t.getDate()-1);const alive=sk.last===dkey(t)||sk.last===dkey(y);return{n:alive?sk.n:0,best:sk.best||sk.n,today:sk.last===dkey(t)}}
+function bumpStreak(){const t=new Date(),y=new Date(t);y.setDate(t.getDate()-1);const tk=dkey(t),yk=dkey(y);const sk=store.sk||{last:"",n:0,best:0};if(sk.last===tk)return;sk.n=sk.last===yk?sk.n+1:1;sk.last=tk;sk.best=Math.max(sk.best||0,sk.n);store.sk=sk}
+function renderKpis(){const st=streak();const sub=st.n?(st.today?"tu as révisé aujourd'hui":"révise aujourd'hui pour la garder"):"réponds à une question pour démarrer";$("#kpis").innerHTML=[[KP[0],"questions"],[KP[1],"cours"],[KP[2],"cas cliniques"]].map(([n,l])=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join("")+`<div class="kpi"><em>${sub}${st.best>st.n?` · record ${st.best} j`:""}</em><b>${st.n}<small>j</small></b><span>série en cours</span></div>`}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Sauvegarde locale + synchronisation avec le compte ---------- */
+const SY={ref:null,busy:false,again:false,timer:null,on:false};
+function saveLocal(){try{localStorage.setItem("iadeqcm1",JSON.stringify(store))}catch(e){}}
+function save(){store.t=Date.now();saveLocal();if(SY.on){clearTimeout(SY.timer);SY.timer=setTimeout(push,1500)}}
+function push(){
+  if(!SY.on||!SY.ref)return;
+  if(SY.busy){SY.again=true;return}
+  SY.busy=true;
+  SY.ref.set({v:1,t:store.t,s:JSON.stringify(store)}).then(()=>{SY.busy=false;if(SY.again){SY.again=false;push()}}).catch(e=>{SY.busy=false;if(e&&(e.code==="invalid_argument"||e.code==="revoked"||e.code==="not_granted")){SY.on=false;syncMsg(false)}else if(e&&e.code==="unavailable"){setTimeout(push,3000+Math.random()*3000)}});
+}
+function merge(a,b){// a = local, b = distant ; garde le plus récent, sans perdre l'historique
+  const n=(b.t||0)>(a.t||0)?b:a,o=n===a?b:a;
+  const r=JSON.parse(JSON.stringify(n));
+  for(const k of ["st","sr","seen","h","tb","er"])if(!r[k])r[k]={};
+  Object.assign(r.seen,o.seen||{},n.seen||{});
+  for(const [d,v] of Object.entries(o.h||{}))if(!r.h[d]||r.h[d].s<v.s)r.h[d]=v;
+  for(const [c,v] of Object.entries(o.st||{}))if(!r.st[c]||r.st[c].s<v.s)r.st[c]=v;
+  for(const [c,v] of Object.entries(o.er||{}))if(!r.er[c]||r.er[c].s<v.s)r.er[c]=v;
+  for(const [c,v] of Object.entries(o.tb||{}))if(!r.tb[c]||r.tb[c].n<v.n)r.tb[c]=v;
+  if(o.sk&&(!r.sk||o.sk.last>r.sk.last))r.sk=o.sk;
+  return r;
+}
+function syncMsg(on){const e=$("#sync");if(!e)return;e.className="sync"+(on?" on":"");e.textContent=on?"Progression synchronisée avec ton compte : retrouve-la sur tous tes appareils":"Progression enregistrée sur cet appareil"}
+async function initSync(){
+  try{
+    if(typeof claude==="undefined"||!claude.use)return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc("data/users/"+id+"/state");
+    const snap=await Promise.race([ref.get(),new Promise((_,rj)=>setTimeout(()=>rj({code:"timeout"}),10000))]);
+    SY.ref=ref;
+    let remote=null;
+    if(snap.exists){try{remote=JSON.parse(snap.data().s)}catch(e){}}
+    if(remote){store=merge(store,remote);norm();if(remote.idv!==2)delete store.idv;migrateIds();saveLocal();rerender()}
+    if(snap.metadata&&snap.metadata.fromCache)return; // pas de confirmation du serveur : on n'écrit rien
+    SY.on=true;syncMsg(true);
+    if(!remote||(store.t||0)>(remote.t||0)||JSON.stringify(store)!==snap.data().s){if(store.t||Object.keys(store.st).length)push()}
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",async()=>{
+  if(document.visibilityState!=="visible"||!SY.on||!SY.ref||!$("#quiz").hidden)return;
+  try{const snap=await SY.ref.get();if(snap.exists){const r=JSON.parse(snap.data().s);if((r.t||0)>(store.t||0)){store=merge(store,r);norm();if(r.idv!==2)delete store.idv;migrateIds();saveLocal();rerender()}}}catch(e){}
+});
+function rerender(){if(!DATA.length)return;renderKpis();if($("#quiz").hidden&&$("#results").hidden){renderPick();refresh()}}
+
+/* ---------- Chargement ---------- */
+Promise.all([fetch("data.json").then(r=>r.json()),fetch("tables.json").then(r=>r.json()).catch(()=>[])]).then(([d,t])=>{DATA=d;TABLES=t;init();initSync()}).catch(()=>{$("#avail").textContent="Impossible de charger les questions."});
+
+function init(){
+  let nq=0,nc=0;
+  for(const c of DATA){c.questions.forEach(q=>{q.c=c;BYID[q.id]=q});nq+=c.questions.length;if(c.theme!=="Cas cliniques")nc++}
+  const ncas=DATA.filter(c=>c.theme==="Cas cliniques").length;
+  migrateIds();
+  KP=[nq,nc,ncas];renderKpis();
+  DATA.forEach(c=>sel.add(c.id));
+  $("#calcs").innerHTML=Object.entries(CAT).map(([k,c])=>`<button class="chip" data-k="${k}" aria-pressed="true">${esc(c.lab)}</button>`).join("");
+  $("#ecgs").innerHTML=Object.entries(ECG.GROUPS).map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="true">${esc(l)}</button>`).join("");
+  $("#tabs").innerHTML=TABLES.map(t=>`<button class="chip" data-tb="${t.id}" aria-pressed="true">${esc(t.titre)}</button>`).join("");
+  renderPick();refresh();
+}
+// anciens identifiants « cours-n » → identifiants stables (une seule fois)
+function migrateIds(){
+  if(store.idv===2)return;
+  const old={};for(const c of DATA)c.questions.forEach((q,i)=>old[c.id+"-"+(i+1)]=q.id);
+  for(const k of ["sr","seen"]){const o=store[k],n={};for(const [id,v] of Object.entries(o)){const m=BYID[id]?id:old[id];if(m)n[m]=v}store[k]=n}
+  store.idv=2;saveLocal();
+}
+function renderPick(){
+  $("#themes").innerHTML=`<button class="chip" data-t="*">Tout</button>`+THEMES.map(t=>`<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  $("#groups").innerHTML=THEMES.map(t=>{const cs=DATA.filter(c=>c.theme===t);return `<div class="grp"><h3>${esc(t)}<button data-g="${esc(t)}">Tout cocher / décocher</button></h3><div class="courses">${cs.map(c=>{const st=store.st[c.id]||{s:0,c:0};const p=st.s?Math.round(100*st.c/st.s):0;return `<label class="course"><input type="checkbox" data-c="${c.id}"><span class="nm">${esc(c.titre.replace(/^Cas : /,""))}<div class="bar"><i style="width:${p}%"></i></div></span><small>${c.questions.length} q${st.s?" · "+p+" %":""}</small></label>`}).join("")}</div></div>`}).join("");
+}
+const dueIds=()=>{const t=today();return Object.entries(store.sr).filter(([id,v])=>BYID[id]&&v.d<=t).map(([id])=>id)};
+const srIds=()=>Object.keys(store.sr).filter(id=>BYID[id]);
+function refresh(){
+  document.querySelectorAll("[data-c]").forEach(i=>i.checked=sel.has(i.dataset.c));
+  document.querySelectorAll("#themes .chip").forEach(b=>{const t=b.dataset.t;const ids=DATA.filter(c=>t==="*"||c.theme===t).map(c=>c.id);b.setAttribute("aria-pressed",ids.length===sel.size&&ids.every(i=>sel.has(i))?"true":"false")});
+  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
+  const nd=dueIds().length,ns=srIds().length;
+  const ec=$("#errcount");ec.textContent=nd?`${nd} question${nd>1?"s":""} à revoir aujourd'hui`:ns?`Rien aujourd'hui · ${ns} en cours`:"Répétition espacée de tes erreurs";ec.className=nd?"due":"";
+  $("#pick").hidden=!(mode==="train"||mode==="exam");
+  $("#revp").hidden=mode!=="rev";$("#calcp").hidden=mode!=="calc";$("#ecgp").hidden=mode!=="ecg";$("#tabp").hidden=mode!=="tab";$("#statsp").hidden=mode!=="stats";
+  $("#optp").hidden=mode==="stats"||mode==="tab";$("#startbar").hidden=mode==="stats";
+  $("#typesbox").hidden=!(mode==="train"||mode==="exam");$("#scorebox").hidden=mode==="calc"||mode==="ecg";
+  if(mode==="rev")$("#revtxt").textContent=nd?`${nd} question${nd>1?"s":""} prévue${nd>1?"s":""} aujourd'hui sur ${ns} en cours de révision.`:ns?`Aucune question prévue aujourd'hui. ${ns} question${ns>1?"s":""} en cours de révision, la prochaine le ${fmtDay(nextDue())}.`:"Aucune erreur enregistrée pour l'instant : les questions que tu rates en entraînement ou en examen arriveront ici.";
+  if(mode==="stats"){renderStats();return}
+  let n,txt;
+  if(mode==="calc"){n=[...document.querySelectorAll("#calcs .chip[aria-pressed=true]")].length;txt=n?"Exercices de calcul générés à chaque série":"Choisis au moins un type de calcul"}
+  else if(mode==="ecg"){n=[...document.querySelectorAll("#ecgs .chip[aria-pressed=true]")].length;txt=n?"Tracés générés à chaque série":"Choisis au moins une famille de tracés"}
+  else if(mode==="tab"){n=selTables().length;txt=`${n} tableau${n>1?"x":""} sélectionné${n>1?"s":""}`}
+  else{n=pool().length;txt=mode==="rev"?`${n} question${n>1?"s":""} à revoir`:`${n} questions disponibles dans ta sélection`}
+  $("#avail").textContent=txt;$("#go").disabled=!n;
+}
+const nextDue=()=>Object.values(store.sr).map(v=>v.d).sort()[0];
+const fmtDay=k=>{if(!k)return"";const [y,m,d]=k.split("-");return new Date(+y,m-1,+d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})};
+function typeOk(q){return q.t==="vf"?$("#tv").checked:$("#tq").checked}
+function pool(){
+  if(mode==="rev")return ($("#revall").checked?srIds():dueIds()).map(i=>BYID[i]);
+  return DATA.filter(c=>sel.has(c.id)).flatMap(c=>c.questions.filter(typeOk));
+}
+const selTables=()=>[...document.querySelectorAll("#tabs .chip[aria-pressed=true]")].map(b=>TABLES.find(t=>t.id===b.dataset.tb)).filter(Boolean);
+$("#modes").addEventListener("click",e=>{const b=e.target.closest(".mode");if(b){mode=b.dataset.m;refresh()}});
+$("#themes").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.t;const ids=DATA.filter(c=>t==="*"||c.theme===t).map(c=>c.id);const all=ids.every(i=>sel.has(i));if(t==="*"){sel.clear();if(!all)ids.forEach(i=>sel.add(i))}else{sel.clear();ids.forEach(i=>sel.add(i))}refresh()});
+$("#groups").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;e.preventDefault();const ids=DATA.filter(c=>c.theme===b.dataset.g).map(c=>c.id);const all=ids.every(i=>sel.has(i));ids.forEach(i=>all?sel.delete(i):sel.add(i));refresh()});
+$("#groups").addEventListener("change",e=>{const i=e.target.dataset.c;if(!i)return;e.target.checked?sel.add(i):sel.delete(i);refresh()});
+for(const id of ["#calcs","#tabs","#ecgs"])$(id).addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");refresh()});
+$("#tq").addEventListener("change",refresh);$("#tv").addEventListener("change",refresh);$("#revall").addEventListener("change",refresh);
+
+/* ---------- Générateur de calculs ---------- */
+const f=x=>{const r=Math.round(x*100)/100;return r.toLocaleString("fr-FR",{maximumFractionDigits:2})};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b,s=1)=>a+s*Math.floor(Math.random()*(Math.floor((b-a)/s)+1));
+const CAT={
+  bolus:{lab:"Bolus en mg/kg → mL",titre:"Calcul · bolus en mg/kg"},
+  debit:{lab:"Débits de seringue (mL/h)",titre:"Calcul · débit de seringue"},
+  dil:{lab:"Dilutions",titre:"Calcul · dilution"},
+  demi:{lab:"Demi-vie",titre:"Calcul · demi-vie"},
+  vd:{lab:"Volume de distribution",titre:"Calcul · volume de distribution"},
+  al:{lab:"Anesthésiques locaux (%)",titre:"Calcul · anesthésiques locaux"}};
+for(const [k,c] of Object.entries(CAT))Object.assign(c,{id:"calc",theme:"Calculs"});
+let GEN=0;
+function mk(cat,q,ans,unit,wrongs,e){
+  const fa=f(ans),seen=new Set([fa]),o=[fa];
+  const cand=shuf(wrongs).concat(shuf([ans*10,ans/10,ans*2,ans/2,ans*1.5,ans*0.75,ans*3,ans*100]));
+  for(const w of cand){if(o.length>=5)break;if(!(w>0)||!isFinite(w))continue;const s=f(w);if(s==="0"||seen.has(s))continue;seen.add(s);o.push(s)}
+  return{t:"u",q,o:o.map(x=>x+" "+unit),r:[0],e,c:CAT[cat],id:"gen-"+(++GEN),gen:true};
+}
+const GENS={
+  bolus(){
+    const D=[["propofol 1 % (10 mg/mL)",10,[2,2.5,3]],["kétamine (10 mg/mL)",10,[2,2.5,3]],["étomidate (2 mg/mL)",2,[0.3]],["thiopental (25 mg/mL)",25,[5,6,7]],["rocuronium (10 mg/mL)",10,[0.6,1,1.2]],["atracurium (10 mg/mL)",10,[0.5]],["cisatracurium (2 mg/mL)",2,[0.15]],["succinylcholine diluée à 10 mg/mL",10,[1]],["sugammadex (100 mg/mL)",100,[2,4,16]]];
+    const [n,c,ds]=pick(D),d=pick(ds),w=ri(45,120),mg=w*d,ml=mg/c;
+    return mk("bolus",`Patient de ${w} kg. Prescription : ${n} à ${f(d)} mg/kg. Quel volume prépares-tu ?`,ml,"mL",[mg,ml*10,ml/10,d*c],`Dose = ${w} kg × ${f(d)} mg/kg = ${f(mg)} mg. Volume = ${f(mg)} mg ÷ ${f(c)} mg/mL = ${f(ml)} mL.`);
+  },
+  debit(){
+    const w=ri(45,120),v=ri(0,3);
+    if(v===0){const d=pick([0.1,0.15,0.2,0.25,0.3]),r=d*w*60/50;
+      return mk("debit",`Patient de ${w} kg. Rémifentanil dilué à 50 µg/mL, prescrit à ${f(d)} µg/kg/min. Débit de la seringue ?`,r,"mL/h",[d*w/50,d*60/50,d*w*60/5,r*10],`${f(d)} µg/kg/min × ${w} kg = ${f(d*w)} µg/min, soit × 60 = ${f(d*w*60)} µg/h. Débit = ${f(d*w*60)} ÷ 50 µg/mL = ${f(r)} mL/h.`)}
+    if(v===1){const d=pick([4,5,6,8,10]),r=d*w/10;
+      return mk("debit",`Patient de ${w} kg. Entretien au propofol 1 % (10 mg/mL) à ${d} mg/kg/h. Débit de la seringue ?`,r,"mL/h",[d*w,d*w/100,d*w/600,d/10],`${d} mg/kg/h × ${w} kg = ${f(d*w)} mg/h. Débit = ${f(d*w)} ÷ 10 mg/mL = ${f(r)} mL/h.`)}
+    if(v===2){const d=pick([0.1,0.2,0.3,0.5]),r=d*w*60/160;
+      return mk("debit",`Patient de ${w} kg. Noradrénaline 8 mg dans 50 mL, prescrite à ${f(d)} µg/kg/min. Débit de la seringue ?`,r,"mL/h",[d*w/160,d*w*60/8,d*60/160,d*w*60/1600],`Concentration = 8 000 µg ÷ 50 mL = 160 µg/mL. Dose = ${f(d)} × ${w} = ${f(d*w)} µg/min, soit ${f(d*w*60)} µg/h. Débit = ${f(d*w*60)} ÷ 160 = ${f(r)} mL/h.`)}
+    const d=pick([0.25,0.5,0.75,1]),r=d*w/5;
+    return mk("debit",`Patient de ${w} kg. Sufentanil dilué à 5 µg/mL, entretien à ${f(d)} µg/kg/h. Débit de la seringue ?`,r,"mL/h",[d*w,d*w/50,d*w*60/5,d*w/0.5],`${f(d)} µg/kg/h × ${w} kg = ${f(d*w)} µg/h. Débit = ${f(d*w)} ÷ 5 µg/mL = ${f(r)} mL/h.`);
+  },
+  dil(){
+    const D=[["éphédrine",30,"mg",10,[3,6,9]],["naloxone",400,"µg",10,[40,80]],["atropine",1,"mg",10,[0.5,0.3]],["phényléphrine",500,"µg",10,[50,100]],["morphine",10,"mg",10,[2,3]],["néostigmine",2.5,"mg",5,[1,2]]];
+    const [n,Q,u,V,ds]=pick(D),c=Q/V;
+    if(Math.random()<.5)return mk("dil",`Tu dilues ${f(Q)} ${u} de ${n} dans une seringue de ${V} mL au total. Quelle est la concentration obtenue ?`,c,u+"/mL",[V/Q,Q*V,Q,c*10],`Concentration = quantité ÷ volume total = ${f(Q)} ${u} ÷ ${V} mL = ${f(c)} ${u}/mL.`);
+    const d=pick(ds),vol=d/c;
+    return mk("dil",`Seringue de ${n} : ${f(Q)} ${u} dans ${V} mL au total. Le MAR demande ${f(d)} ${u}. Quel volume injectes-tu ?`,vol,"mL",[d*c,c/d,vol*10,vol/10],`Concentration = ${f(Q)} ÷ ${V} = ${f(c)} ${u}/mL. Volume = ${f(d)} ÷ ${f(c)} = ${f(vol)} mL.`);
+  },
+  demi(){
+    const n=ri(1,5);
+    if(Math.random()<.45){const a=100/2**n;
+      return mk("demi",`Quelle fraction de la concentration plasmatique initiale reste-t-il après ${n} demi-vie${n>1?"s":""} d'élimination ?`,a,"%",[100-50*n,100/(2*n),100/2**(n-1),100/2**(n+1)],`À chaque demi-vie, la concentration est divisée par 2 : il reste (1/2)^${n} = ${f(a)} %. Repère : après 5 demi-vies, il reste ≈ 3 % (≈ 97 % éliminé).`)}
+    const C0=pick([8,16,32,40,64,80]),t=pick([2,3,4,6]),m=Math.min(n,4),C=C0/2**m;
+    return mk("demi",`Un médicament a une concentration plasmatique de ${C0} mg/L et une demi-vie d'élimination de ${t} h. Quelle concentration reste-t-il ${m*t} h plus tard ?`,C,"mg/L",[C0/(2*m),C0/2**(m+1),C0/2**(m-1),C0-C0/2**m],`${m*t} h = ${m} demi-vie${m>1?"s":""} de ${t} h. C = ${C0} ÷ 2^${m} = ${f(C)} mg/L.`);
+  },
+  vd(){
+    const w=ri(50,110,5);
+    if(Math.random()<.5){const V=pick([0.2,0.5,1,2,4]),C=pick([1,2,4,5]),Q=V*w*C;
+      return mk("vd",`Une molécule a un volume de distribution de ${f(V)} L/kg. Quelle dose de charge faut-il pour atteindre ${C} mg/L chez un patient de ${w} kg ?`,Q,"mg",[V*C,V*w/C,C*w,Q*10],`Q = Vd × poids × C = ${f(V)} × ${w} × ${C} = ${f(Q)} mg.`)}
+    const Q=pick([100,200,300,500]),C=pick([1,2,4,5,10]),V=Q/C/w;
+    return mk("vd",`On injecte ${Q} mg d'un médicament à un patient de ${w} kg ; la concentration plasmatique initiale mesurée est de ${C} mg/L. Quel est son volume de distribution ?`,V,"L/kg",[Q/C,Q*C/w,C*w/Q,V*10],`Vd = Q ÷ C = ${Q} ÷ ${C} = ${f(Q/C)} L, soit ${f(Q/C)} ÷ ${w} kg = ${f(V)} L/kg.`);
+  },
+  al(){
+    const P=[["lidocaïne 1 %",1],["lidocaïne 2 %",2],["ropivacaïne 0,75 %",0.75],["ropivacaïne 0,2 %",0.2]];
+    const [n,p]=pick(P),c=p*10;
+    if(Math.random()<.5){const V=pick([5,10,20,30]),mg=V*c;
+      return mk("al",`Combien de milligrammes contiennent ${V} mL de ${n} ?`,mg,"mg",[V*p,V*p*100,mg/100,c],`${f(p)} % = ${f(p)} g pour 100 mL = ${f(c)} mg/mL. ${V} mL × ${f(c)} mg/mL = ${f(mg)} mg.`)}
+    const w=ri(50,100,5),mx=3,mg=w*mx,V=mg/c;
+    return mk("al",`Patient de ${w} kg. Avec une dose maximale retenue de ${mx} mg/kg, quel volume maximal de ${n} peux-tu utiliser ?`,V,"mL",[mg/p,mg,V/10,mg/(c*100)],`Dose maximale = ${w} × ${mx} = ${mg} mg. ${f(p)} % = ${f(c)} mg/mL. Volume = ${mg} ÷ ${f(c)} = ${f(V)} mL.`);
+  }
+};
+
+/* ---------- Générateur de tracés ECG (DII, 25 mm/s, 10 mm/mV) ---------- */
+const ECG=(()=>{
+const FS=250,DUR=8;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const rint=(a,b)=>Math.round(rnd(a,b));
+const qtOf=rr=>Math.min(.46,Math.max(.28,.40*Math.sqrt(rr)));
+function mk(){
+  const C=[],X=[],SP=[];
+  const add=(c,sl,sr,a)=>C.push([c,sl,sr,a]);
+  const P=(t,a=.15,w=.022)=>add(t,w,w,a);
+  // complexe ventriculaire complet, tq = début du QRS
+  function V(tq,o={}){
+    const rr=o.rr||.8,qt=o.qt||qtOf(rr);
+    if(o.vent){const s=o.sign||1,a=o.amp||1.3;add(tq+.06,.03,.04,s*a);add(tq+.12,.03,.03,-s*.25*a);add(tq+qt-.08,.07,.05,-s*.45);return}
+    if(o.wide){add(tq+.045,.018,.018,.75*(o.ra||1));add(tq+.105,.018,.02,.7*(o.ra||1));add(tq+qt-.06,.06,.05,o.ta!=null?o.ta:-.25);return}
+    const k=o.ra||1.15;
+    add(tq+.012,.006,.006,-.1);add(tq+.04,.009,.009,k);add(tq+.066,.008,.008,-.28);
+    if(o.st)add(tq+.15,.07,.06,o.st);
+    if(o.j)add(tq+.08,.014,.022,o.j);
+    add(tq+qt-.1,o.tsym?.03:.06,o.tsym?.03:.04,o.ta!=null?o.ta:.3);
+    if(o.u)add(tq+qt+(o.uo||.04),.04,.045,o.u);
+  }
+  return{C,X,SP,add,P,V};
+}
+// rythmes : g = groupe, n = nom, f = générateur, e = explication
+const R={
+ normal:{g:"*",n:"Rythme sinusal normal",e:"Chaque onde P est suivie d'un QRS fin (< 120 ms), PR < 200 ms (un grand carreau), fréquence entre 60 et 100/min.",f(m){const hr=rint(62,92),rr=60/hr;for(let t=.25;t<DUR;t+=rr*rnd(.98,1.02)){m.P(t-.11);m.V(t,{rr})}return{fc:hr}}},
+ tsin:{g:"tachy",n:"Tachycardie sinusale",e:"Ondes P visibles devant chaque QRS fin, fréquence > 100/min, adaptée à la clinique (douleur, anémie, hypovolémie, extubation). À ne pas confondre avec une tachycardie supraventriculaire : regarder le patient et traiter la cause.",f(m){const hr=rint(112,145),rr=60/hr;for(let t=.2;t<DUR;t+=rr){m.P(t-.1);m.V(t,{rr})}return{fc:hr}}},
+ bsin:{g:"brady",n:"Bradycardie sinusale",e:"Chaque P est suivie d'un QRS, PR normal, fréquence < 60/min. Souvent vagale ou médicamenteuse au bloc (morphiniques, propofol, bêtabloquants). Si mal tolérée : atropine 0,5 mg IVD, à renouveler après 3 à 5 min.",f(m){const hr=rint(38,52),rr=60/hr;for(let t=.3;t<DUR;t+=rr){m.P(t-.16);m.V(t,{rr})}return{fc:hr}}},
+ bav1:{g:"brady",n:"BAV du 1er degré",e:"PR > 200 ms (plus d'un grand carreau), constant, toutes les P sont conduites. Ralentissement de la conduction AV : vérifier les bradycardisants, corriger les troubles métaboliques, optimiser hydratation et PA.",f(m){const hr=rint(55,80),rr=60/hr,pr=rnd(.3,.36);for(let t=.45;t<DUR;t+=rr){m.P(t-pr+.05);m.V(t,{rr})}return{fc:hr}}},
+ mob1:{g:"brady",n:"BAV 2 Mobitz 1 (Luciani-Wenckebach)",e:"PR de plus en plus long jusqu'à une onde P bloquée, puis le cycle recommence. Bloc dans le NAV, souvent vagal et bénin : répond à l'atropine et au remplissage.",f(m){const ar=rint(72,90),pp=60/ar,n=Math.random()<.5?4:3,prs=n===4?[.18,.27,.33]:[.18,.3];let k=0,qrs=0;for(let t=.1;t<DUR;t+=pp,k++){m.P(t+.05);const i=k%n;if(i<n-1&&t+prs[i]<DUR){m.V(t+prs[i],{rr:pp*1.2});qrs++}}return{fc:Math.round(ar*(n-1)/n)}}},
+ mob2:{g:"brady",n:"BAV 2 Mobitz 2",e:"PR constant, puis une onde P brusquement bloquée, sans allongement préalable du PR. Bloc dans le His : maladie du His-Purkinje, risque d'arrêt cardiaque. Appel à l'aide, Isuprel ou stimulation si mal toléré.",f(m){const ar=rint(72,90),pp=60/ar,n=Math.random()<.5?3:4,w=Math.random()<.5;let k=0;for(let t=.1;t<DUR;t+=pp,k++){m.P(t+.05);if(k%n!==n-1&&t+.17<DUR)m.V(t+.17,{rr:pp,wide:w})}return{fc:Math.round(ar*(n-1)/n)}}},
+ bav3n:{g:"brady",n:"BAV 3 à QRS fins (nodal)",e:"Aucune P n'est conduite : ondes P régulières et QRS réguliers mais indépendants, QRS fins d'échappement jonctionnel. Bloc dans le NAV, souvent vagal, plutôt bénin.",f(m){const ar=rint(75,95),pp=60/ar,vr=rint(40,50),rr=60/vr,o=rnd(0,.3);for(let t=o;t<DUR;t+=pp)m.P(t+.05);for(let t=.4;t<DUR;t+=rr)m.V(t,{rr});return{fc:vr}}},
+ bav3m:{g:"brady",n:"BAV 3 à QRS larges (sous le His)",e:"Dissociation complète entre P et QRS, échappement ventriculaire à QRS larges, lent et instable. Bloc sous le His : risque d'arrêt cardiaque. Appel à l'aide, Isuprel IVSE, adrénaline 5 µg, stimulation transcutanée.",f(m){const ar=rint(75,95),pp=60/ar,vr=rint(26,36),rr=60/vr,o=rnd(0,.3);for(let t=o;t<DUR;t+=pp)m.P(t+.05);for(let t=.6;t<DUR;t+=rr)m.V(t,{rr,vent:true,amp:1.1});return{fc:vr}}},
+ dys:{g:"brady",n:"Dysfonction sinusale avec échappement jonctionnel",e:"Il manque des ondes P : pause sans P, puis échappement jonctionnel (QRS fin non précédé d'une P). Souvent démasquée à l'induction ; origine vagale, médicamenteuse, métabolique ou hypoxique ; bradycardie parfois réfractaire à l'atropine.",f(m){const hr=rint(60,72),rr=60/hr;let t=.3;for(let i=0;i<rint(2,3);i++,t+=rr){m.P(t-.12);m.V(t,{rr})}t+=rnd(1.6,2.2);const jf=rint(38,45),jr=60/jf;for(;t<DUR;t+=jr)m.V(t,{rr:jr});return{fc:jf}}},
+ esab:{g:"brady",n:"Extrasystole atriale bloquée",e:"Une onde P prématurée, de morphologie différente, survient juste après l'onde T et n'est pas conduite (elle arrive en période réfractaire), d'où une pause. Rythme physiologique : ce n'est pas un BAV (la P bloquée est prématurée).",f(m){const hr=rint(66,78),rr=60/hr,qt=qtOf(rr);let t=.3,i=0;const at=rint(2,4);while(t<DUR){m.P(t-.12);m.V(t,{rr});if(i===at){m.P(t+qt+.07,.21,.018);t+=rr*1.65}else t+=rr;i++}return{fc:hr}}},
+ esv:{g:"tachy",n:"Extrasystole ventriculaire",e:"QRS large, prématuré, non précédé d'une P, avec onde T de sens opposé et repos compensateur. Plus de 3 ESV de suite = TV. Rechercher hypoxie, hypercapnie, hypokaliémie, ischémie.",f(m){const hr=rint(64,82),rr=60/hr,a=new Set([rint(2,3),rint(5,7)]);let t=.3;for(let i=0;t<DUR;i++){if(a.has(i)){m.V(t-rr*.4,{rr,vent:true,sign:Math.random()<.5?1:-1});t+=rr}else{m.P(t-.12);m.V(t,{rr});t+=rr}}return{fc:hr}}},
+ fa:{g:"tachy",n:"Fibrillation atriale",e:"Pas d'onde P, ligne de base trémulante (activité atriale anarchique 350 à 600/min), QRS fins irréguliers. Facteur déclenchant fréquent au bloc : hypovolémie. Remplissage, amiodarone IVSE, anticoagulation si > 48 h ; CEE si mal tolérée.",f(m){const fr=[rnd(5,6.5),rnd(6.5,8),rnd(8,9.5)],ph=fr.map(()=>rnd(0,6.3)),am=[rnd(.04,.07),rnd(.03,.05),rnd(.02,.04)];m.X.push(t=>fr.reduce((s,f,i)=>s+am[i]*Math.sin(2*Math.PI*f*t+ph[i]),0));let t=.25,n=0;const base=rnd(.45,.75);while(t<DUR){m.V(t,{rr:base});n++;t+=base*rnd(.6,1.45)}return{fc:Math.round(60*n/DUR)}}},
+ flut:{g:"tachy",n:"Flutter atrial",e:"Ondes F en dents de scie (≈ 300/min, 250 à 350) bien visibles en DII, sans retour à la ligne isoélectrique ; conduction souvent 2/1 (QRS à 150/min), parfois 3/1 ou 4/1. Court-circuit de l'oreillette droite, traitement par radiofréquence.",f(m){const fr=rnd(4.6,5.3),pp=1/fr,n=pick([2,3,4]);m.X.push(t=>{const x=(t*fr)%1;return x<.8?-.28*x/.8+.1:-.18+.28*(x-.8)/.2});for(let t=.1+pp*.85;t<DUR;t+=pp*n)m.V(t,{rr:pp*n,qt:Math.min(.36,qtOf(pp*n))});return{fc:Math.round(60*fr/n)}}},
+ jonc:{g:"tachy",n:"Tachycardie jonctionnelle",e:"Tachycardie régulière à QRS fins, environ 200/min, sans onde P visible (conduction 1/1). Tachycardie du NAV : manœuvres vagales, ATP en IV flash, antiarythmiques.",f(m){const hr=rint(180,210),rr=60/hr;for(let t=.15;t<DUR;t+=rr)m.V(t,{rr,qt:.25,ta:.25});return{fc:hr}}},
+ tv:{g:"tachy",n:"Tachycardie ventriculaire",e:"QRS larges et réguliers, rapides, sans onde P devant. QRS larges réguliers = TV jusqu'à preuve du contraire. Risque de FV et d'arrêt : choc électrique urgent si mal tolérée, sinon amiodarone, correction de K et Mg.",f(m){const hr=rint(150,195),rr=60/hr,s=Math.random()<.5?1:-1;for(let t=.1;t<DUR;t+=rr)m.V(t,{rr,vent:true,sign:s,amp:1.5,qt:rr*.75});return{fc:hr}}},
+ tdp:{g:"tachy",n:"Torsade de pointes",e:"TV polymorphe dont les QRS changent d'amplitude et de polarité autour de la ligne de base, typiquement sur QT long avec onde U (bradycardie, hypokaliémie, hypomagnésémie, médicaments allongeant le QT). Mg 2 g IV, correction du K, accélérer la FC (Isuprel, SEEC), choc électrique si nécessaire.",f(m){const rr=60/rint(48,56);let t=.35;for(let i=0;i<2;i++,t+=rr){m.P(t-.14);m.V(t,{rr,qt:.6,ta:.25,u:.15})}const t0=t-.15,f=rnd(3.8,4.5),per=rnd(1.8,2.4);m.X.push(x=>x<t0?0:Math.min(1,(x-t0)/.4)*(1.15*Math.sin(Math.PI*(x-t0)/per)+.12)*Math.sin(2*Math.PI*f*(x-t0)));return{fc:"---"}}},
+ fv:{g:"tachy",n:"Fibrillation ventriculaire",e:"Activité électrique chaotique, sans QRS identifiable : arrêt cardiaque. Choc électrique et adrénaline, RCP. Au bloc, le premier signe est souvent l'effondrement de l'EtCO₂ (< 10 mmHg).",f(m){const k=4,fr=[...Array(k)].map(()=>rnd(3.5,7)),ph=fr.map(()=>rnd(0,6.3)),am=fr.map(()=>rnd(.15,.4)),mf=rnd(.2,.5);m.X.push(t=>(.6+.4*Math.sin(2*Math.PI*mf*t))*fr.reduce((s,f,i)=>s+am[i]*Math.sin(2*Math.PI*f*t+ph[i]),0));return{fc:"---"}}},
+ asys:{g:"tachy",n:"Asystolie",e:"Ligne isoélectrique, aucune activité ventriculaire. Vérifier d'abord les électrodes, le gain et la dérivation affichée, puis RCP et adrénaline (pas de choc électrique).",f(m){return{fc:0}}},
+ bbb:{g:"meta",n:"Bloc de branche",e:"QRS élargis (> 120 ms), crochetés, chaque QRS précédé d'une P avec PR normal ; ondes T négatives secondaires à ne pas confondre avec une ischémie. Un bloc de branche n'augmente pas le risque de BAV peropératoire.",f(m){const hr=rint(60,88),rr=60/hr;for(let t=.3;t<DUR;t+=rr){m.P(t-.13);m.V(t,{rr,wide:true})}return{fc:hr}}},
+ stp:{g:"meta",n:"Sus-décalage du segment ST",e:"Segment ST surélevé et convexe, fusionnant avec l'onde T : lésion sous-épicardique (SCA avec sus-décalage de ST). Au bloc, la surveillance du ST se fait surtout en V5. Alerter, ECG 12 dérivations, troponine, avis cardiologique.",f(m){const hr=rint(78,102),rr=60/hr;for(let t=.25;t<DUR;t+=rr){m.P(t-.12);m.V(t,{rr,st:rnd(.5,.6),ta:.3})}return{fc:hr}}},
+ stm:{g:"meta",n:"Sous-décalage du segment ST",e:"Segment ST abaissé, horizontal ou descendant : ischémie sous-endocardique. Rechercher un déséquilibre apport/demande (tachycardie, hypotension, anémie) et le corriger ; ECG 12 dérivations.",f(m){const hr=rint(85,110),rr=60/hr;for(let t=.25;t<DUR;t+=rr){m.P(t-.11);m.V(t,{rr,st:-.3,ta:.12})}return{fc:hr}}},
+ hyperk:{g:"meta",n:"Hyperkaliémie",e:"Ondes T amples, pointues et symétriques, ondes P aplaties, QRS qui s'élargissent, rythme lent. Risque de bradycardie extrême et d'arrêt cardiaque : sels de calcium, insuline-glucose, arrêt des apports de K.",f(m){const hr=rint(48,64),rr=60/hr;for(let t=.3;t<DUR;t+=rr){m.P(t-.15,.04,.03);m.V(t,{rr,ra:.9,ta:rnd(.8,1),tsym:true,qt:.36})}return{fc:hr}}},
+ hypok:{g:"meta",n:"Hypokaliémie",e:"Onde T aplatie, ST sous-décalé, onde U proéminente avec QT(U) allongé : risque de torsades de pointes. Corriger le K (et le Mg).",f(m){const hr=rint(62,80),rr=60/hr;for(let t=.3;t<DUR;t+=rr){m.P(t-.13);m.V(t,{rr,st:-.12,ta:.07,u:rnd(.26,.32),uo:.11})}return{fc:hr}}},
+ hypoca:{g:"meta",n:"QT long sans onde U (hypocalcémie)",e:"Allongement du QT par un long segment ST isoélectrique, onde T non modifiée et pas d'onde U (contrairement à l'hypokaliémie). Risque de torsades. Doser et corriger la calcémie.",f(m){const hr=rint(60,75),rr=60/hr;for(let t=.3;t<DUR;t+=rr){m.P(t-.13);m.V(t,{rr,qt:rnd(.54,.6)})}return{fc:hr}}},
+ hypot:{g:"meta",n:"Onde J d'Osborn (hypothermie)",e:"Ascension du point J (petite onde positive juste après le QRS) avec bradycardie : hypothermie. Prévenir et corriger l'hypothermie au bloc (réchauffeur, solutés réchauffés).",f(m){const hr=rint(42,55),rr=60/hr;for(let t=.3;t<DUR;t+=rr){m.P(t-.16);m.V(t,{rr,j:rnd(.3,.42),qt:.46})}m.X.push(t=>.018*Math.sin(2*Math.PI*23*t)*Math.sin(2*Math.PI*.7*t));return{fc:hr}}},
+ alt:{g:"meta",n:"Alternance électrique",e:"Amplitude des QRS qui alterne d'un battement à l'autre, sans changement d'axe, souvent avec tachycardie : évoque une tamponnade ou un pneumothorax compressif. Urgence : évaluer l'hémodynamique et rechercher la cause.",f(m){const hr=rint(100,120),rr=60/hr;let i=0;for(let t=.2;t<DUR;t+=rr,i++){m.P(t-.1,.1);m.V(t,{rr,ra:i%2?.45:1.25,ta:.18})}return{fc:hr}}},
+ pm:{g:"meta",n:"Rythme électro-entraîné (pacemaker)",e:"Spicule fin et vertical suivi d'un QRS large stimulé, à fréquence fixe. Au bloc, le bistouri électrique unipolaire peut inhiber la stimulation par sur-détection ; l'aimant passe le stimulateur en mode asynchrone.",f(m){const hr=pick([60,70]),rr=60/hr;for(let t=.3;t<DUR;t+=rr){m.SP.push(t);m.V(t+.01,{rr,vent:true,sign:-1,amp:1})}return{fc:hr}}},
+ par:{g:"meta",n:"Parasites (artefacts)",e:"Tracé anarchique par moments, mais les QRS réguliers restent visibles dessous, et la PA, l'EtCO₂ et la courbe de SpO₂ sont inchangées : ce ne sont pas une TV ni une FV. Toujours éliminer une erreur de mesure avant de traiter (électrodes, bistouri).",f(m){const hr=rint(66,84),rr=60/hr;for(let t=.3;t<DUR;t+=rr){m.P(t-.12);m.V(t,{rr})}const b=[[rnd(.8,2),rnd(1.5,2.5)],[rnd(4.5,5.5),rnd(1.5,2.5)]],f1=rnd(9,13),f2=rnd(16,22);m.X.push(t=>{for(const [s,d] of b)if(t>s&&t<s+d){const e=Math.sin(Math.PI*(t-s)/d);return e*(.55*Math.sin(2*Math.PI*f1*t)+.3*Math.sin(2*Math.PI*f2*t+1)+.25*(Math.random()-.5))}return 0});return{fc:hr}}}
+};
+// paires souvent confondues : servent de distracteurs prioritaires
+const CONF={normal:["bsin","tsin","bav1"],tsin:["jonc","flut","fa","normal"],bsin:["bav1","dys","bav3n","normal"],bav1:["mob1","bsin","normal"],mob1:["mob2","bav1","esab"],mob2:["mob1","bav3m","esab"],bav3n:["bav3m","dys","bsin"],bav3m:["bav3n","mob2","pm"],dys:["esab","bav3n","bsin"],esab:["mob2","dys","mob1"],esv:["tv","bbb","esab"],fa:["flut","tsin","par"],flut:["fa","tsin","jonc"],jonc:["tsin","flut","tv"],tv:["tdp","fv","jonc"],tdp:["fv","tv","par"],fv:["tdp","par","asys"],asys:["fv","bav3m"],bbb:["tv","pm","esv"],stp:["hyperk","stm","hypot"],stm:["hypok","stp","normal"],hyperk:["hypok","stp","hypoca"],hypok:["hypoca","hyperk","stm"],hypoca:["hypok","hyperk","normal"],hypot:["stp","bsin","hyperk"],alt:["tsin","par","bbb"],pm:["bbb","bav3m","tv"],par:["fv","tv","tdp"]};
+const GROUPS={brady:"Bradycardies et BAV",tachy:"Tachycardies et arrêt",meta:"Ischémie, ions et pièges"};
+const CTX={tv:()=>`PAS ${rint(40,55)} mmHg · EtCO₂ ${rint(12,18)} mmHg`,fv:()=>`PA imprenable · EtCO₂ ${rint(5,9)} mmHg`,asys:()=>`PA imprenable · EtCO₂ ${rint(3,7)} mmHg`,tdp:()=>`PA imprenable · EtCO₂ ${rint(6,10)} mmHg`,par:()=>`PA ${rint(115,130)}/${rint(65,78)} mmHg inchangée · courbe de SpO₂ régulière à 99 % · EtCO₂ ${rint(34,38)} mmHg`,bav3m:()=>`PA ${rint(70,80)}/${rint(35,45)} mmHg · SpO₂ 98 %`,alt:()=>`PA ${rint(75,85)}/${rint(45,55)} mmHg · SpO₂ ${rint(92,95)} %`};
+const ctxOf=k=>(CTX[k]||(()=>`PA ${rint(108,135)}/${rint(60,80)} mmHg · SpO₂ ${rint(97,100)} % · EtCO₂ ${rint(33,38)} mmHg`))();
+let uid=0;
+function svg(k){
+  const m=mk(),info=R[k].f(m);
+  const W=1000,H=230,y0=125,sc=50,ts=[];
+  for(let i=0;i<=DUR*FS;i++)ts.push(i/FS);
+  for(const s of m.SP)ts.push(s-.003,s,s+.003,s+.006);
+  ts.sort((a,b)=>a-b);
+  const wf=rnd(.15,.3),wa=rnd(.02,.05),wp=rnd(0,6);
+  let pts="";
+  for(const t of ts){
+    let v=0;for(const [c,sl,sr,a] of m.C){const d=t-c,s=d<0?sl:sr;if(Math.abs(d)<5*s)v+=a*Math.exp(-d*d/(2*s*s))}
+    for(const x of m.X)v+=x(t);
+    for(const s of m.SP)if(Math.abs(t-s)<.0015)v+=1.8;
+    v+=wa*Math.sin(2*Math.PI*wf*t+wp)+(Math.random()-.5)*.016;
+    const y=Math.max(3,Math.min(H-3,y0-v*sc));
+    pts+=`${(t*W/DUR).toFixed(1)},${y.toFixed(1)} `;
+  }
+  const id="g"+(++uid);
+  const s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tracé ECG en DII sur 8 secondes"><defs><pattern id="${id}a" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#14302c" stroke-width=".6"/></pattern><pattern id="${id}b" width="25" height="25" patternUnits="userSpaceOnUse"><rect width="25" height="25" fill="url(#${id}a)"/><path d="M25 0H0V25" fill="none" stroke="#1f4a44" stroke-width="1"/></pattern></defs><rect width="${W}" height="${H}" fill="#06100f"/><rect width="${W}" height="${H}" fill="url(#${id}b)"/><text x="10" y="18" fill="#9db4b1" font-size="13" font-family="Inter,sans-serif">DII</text><polyline points="${pts}" fill="none" stroke="#4fe3c1" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  return{svg:s,fc:info.fc};
+}
+// 1 s = 125 px (25 mm/s → 5 px/mm) ; 1 mV = 50 px (10 mm/mV) ; grand carreau = 25 px = 0,2 s
+function question(groups,cat){
+  const keys=Object.keys(R).filter(k=>R[k].g==="*"?Math.random()<.35:groups.includes(R[k].g));
+  const k=pick(keys.length?keys:["normal"]);
+  const {svg:s,fc}=svg(k);
+  const pool=Object.keys(R).filter(x=>x!==k);
+  const o=[k];
+  for(const c of shuf(CONF[k]||[]))if(o.length<4&&!o.includes(c))o.push(c);
+  const same=shuf(pool.filter(x=>R[x].g===R[k].g&&!o.includes(x)));
+  while(o.length<5&&same.length)o.push(same.pop());
+  const rest=shuf(pool.filter(x=>!o.includes(x)));
+  while(o.length<5)o.push(rest.pop());
+  return{t:"u",q:"Quel est ce tracé ?",o:o.map(x=>R[x].n),r:[0],e:R[k].e,c:cat(k),rk:k,svg:s,fc,ctx:ctxOf(k),gen:true};
+}
+return{question,GROUPS,R};
+})();
+
+const ECGCAT={id:"ecg",titre:"Interprétation ECG",theme:"ECG"};
+
+/* ---------- Séries de questions ---------- */
+function build(){
+  const max=+$("#nb").value;
+  if(mode==="calc"){const ks=[...document.querySelectorAll("#calcs .chip[aria-pressed=true]")].map(b=>b.dataset.k);const n=Math.min(max,30);const qs=[];for(let i=0;i<n;i++)qs.push(GENS[ks[i%ks.length]]());return shuf(qs).map(q=>({q,perm:shuf(q.o.map((_,i)=>i)),ans:new Set(),done:false,res:null}))}
+  if(mode==="ecg"){const gs=[...document.querySelectorAll("#ecgs .chip[aria-pressed=true]")].map(b=>b.dataset.k);const n=Math.min(max,30);const qs=[];let last="";for(let i=0;i<n;i++){let q,k=0;do q=ECG.question(gs,()=>ECGCAT);while(q.rk===last&&++k<5);last=q.rk;qs.push(q)}return qs.map(q=>({q,perm:shuf(q.o.map((_,i)=>i)),ans:new Set(),done:false,res:null}))}
+  const p=pool();
+  let units;
+  if(mode==="rev")units=shuf(p).map(q=>[q]);
+  else{
+    const m=new Map();
+    for(const q of p){const k=q.c.theme==="Cas cliniques"?q.c.id:q.id;if(!m.has(k))m.set(k,[]);m.get(k).push(q)}
+    units=shuf([...m.values()]);
+  }
+  const qs=[];
+  for(const u of units){if(qs.length>=max)break;qs.push(...u)}
+  return qs.map(q=>({q,perm:q.t==="vf"?null:shuf(q.o.map((_,i)=>i)),ans:new Set(),done:false,res:null}));
+}
+$("#go").addEventListener("click",()=>{
+  if(mode==="tab"){startTab();return}
+  S={items:build(),i:0,mode:mode==="exam"?"exam":"train",scoring:(mode==="calc"||mode==="ecg")?"all":$("#score").value,t0:Date.now(),src:mode};
+  show("quiz");
+  clearInterval(timerId);$("#timer").textContent="";
+  if(S.mode==="exam")timerId=setInterval(tick,1000);
+  renderQ();
+});
+function tick(){const s=Math.floor((Date.now()-S.t0)/1000);$("#timer").textContent=`⏱ ${Math.floor(s/60)} min ${String(s%60).padStart(2,"0")} s`}
+function show(id){["setup","quiz","results"].forEach(v=>$("#"+v).hidden=v!==id);window.scrollTo({top:0})}
+$("#quit").addEventListener("click",()=>{if(S.tab){if(S.res.length)tabFinish();else{show("setup");refresh()}return}if(S.items.some(x=>x.done||(S.mode==="exam"&&x.ans.size)))finish();else{clearInterval(timerId);show("setup");refresh()}});
+
+function grade(it){
+  const q=it.q;
+  if(q.t==="vf"){const ok=it.ans.has(q.r?1:0);return{ok,part:ok?1:0}}
+  const good=new Set(q.r);let right=0;
+  q.o.forEach((_,i)=>{if(good.has(i)===it.ans.has(i))right++});
+  return{ok:right===q.o.length,part:right/q.o.length};
+}
+function kind(q){return q.rk?"DII · une seule réponse":q.gen?"Calcul · une seule réponse":q.t==="vf"?"Vrai ou faux":q.t==="u"?"Une seule réponse":"Une ou plusieurs réponses"}
+function segs(list,cls){const sg=$("#segs"),n=list.length;if(n>60){sg.className="prog flat";sg.innerHTML=`<i style="width:${100*S.i/n}%"></i>`;$("#legend").innerHTML="";return}sg.className="prog";sg.innerHTML=list.map((x,k)=>{let c=cls(x);if(k===S.i&&!c)c="c";return `<i class="${c}"></i>`}).join("")}
+function renderQ(){
+  const it=S.items[S.i],q=it.q,n=S.items.length;
+  $("#count").textContent=`Question ${S.i+1} / ${n}`;
+  segs(S.items,x=>S.mode==="exam"?(x.ans.size?"d":""):(x.done&&x.res?(x.res.ok?"g":(x.q.t==="m"&&x.res.part>=.6)?"p":"b"):""));
+  $("#legend").innerHTML=S.mode==="exam"?`<span style="--c:var(--blue)">répondue</span><span style="--c:var(--line)">à faire</span>`:`<span style="--c:var(--ok)">juste</span><span style="--c:var(--amb)">presque</span><span style="--c:var(--ko)">faux</span>`;
+  const reveal=it.done&&S.mode==="train";
+  let h=`<span class="tag">${esc(q.c.titre.replace(/^Cas : /,"Cas clinique · "))}</span><span class="tag k">${kind(q)}</span>`;
+  if(S.src==="rev"&&store.sr[q.id])h+=`<span class="tag">Révision · étape ${store.sr[q.id].b+1} / 5</span>`;
+  if(q.c.v)h+=`<div class="vig"><b>Cas clinique</b>${esc(q.c.v)}</div>`;
+  if(q.svg)h+=ecgBox(q);
+  h+=`<p class="q">${esc(q.q)}</p>`;
+  if(q.t==="vf"){
+    h+=`<div class="ans vf">`+[[1,"Vrai"],[0,"Faux"]].map(([v,t])=>{let c=it.ans.has(v)?"on":"";if(reveal){const right=(q.r?1:0)===v;if(right)c="good";else if(it.ans.has(v))c="bad"}return `<button class="a ${c}" data-v="${v}" ${it.done?"disabled":""}>${t}</button>`}).join("")+`</div>`;
+  }else{
+    h+=`<div class="ans">`+it.perm.map((oi,k)=>{const on=it.ans.has(oi);let c=on?"on":"",st="";if(reveal){const g=q.r.includes(oi);if(g&&on){c="good";st="Juste"}else if(!g&&on){c="bad";st="Faux"}else if(g){c="miss";st="À cocher"}}return `<button class="a ${c}" data-v="${oi}" ${it.done?"disabled":""}><span class="l">${L[k]}</span><span>${esc(q.o[oi])}</span>${st?`<span class="st">${st}</span>`:""}</button>`}).join("")+`</div>`;
+  }
+  if(reveal){const r=it.res;h+=`<div class="fb ${r.ok?"ok":"ko"}"><b>${r.ok?"Bonne réponse":q.t!=="m"?"Mauvaise réponse":`Réponse incomplète ou fausse (${Math.round(r.part*100)} % des propositions justes)`}</b>${q.t==="vf"?`La réponse était « ${q.r?"Vrai":"Faux"} ». `:""}${esc(q.e)}${!q.gen&&!r.ok?" <br><i style=\"font-size:13px;opacity:.85\">Ajoutée à ta révision : elle reviendra demain.</i>":""}</div>`}
+  const last=S.i===n-1;
+  h+=`<div class="acts">${S.i>0&&S.mode==="exam"?`<button class="btn sec" id="prev">Précédente</button>`:""}${!it.done&&S.mode==="train"?`<button class="btn" id="val" ${it.ans.size?"":"disabled"}>Valider</button>`:`<button class="btn" id="next" ${S.mode==="exam"&&!it.ans.size?"disabled":""}>${last?"Voir le résultat":"Suivante"}</button>`}</div>`;
+  $("#qcard").innerHTML=h;
+}
+$("#qcard").addEventListener("click",e=>{
+  if(S.tab)return tabClick(e);
+  const it=S.items[S.i],q=it.q;
+  const a=e.target.closest(".a");
+  if(a&&!it.done){const v=+a.dataset.v;if(q.t==="m"){it.ans.has(v)?it.ans.delete(v):it.ans.add(v)}else{it.ans=new Set([v])}if(S.mode==="exam"){it.res=grade(it)}renderQ();return}
+  if(e.target.id==="val"){it.done=true;it.res=grade(it);record(it);renderQ();return}
+  if(e.target.id==="prev"){S.i--;renderQ();return}
+  if(e.target.id==="next"){if(S.mode==="exam"){it.res=grade(it)}if(S.i<S.items.length-1){S.i++;renderQ()}else finish()}
+});
+const ecgBox=q=>`<div class="ecg"><div class="ecgw">${q.svg}</div><div class="ecgm"><span>25 mm/s · 10 mm/mV · 1 grand carreau = 0,2 s</span><span>FC scope <b>${esc(q.fc)}</b>${q.fc==="---"?"":" /min"}</span><span>${esc(q.ctx)}</span></div></div>`;
+function record(it){
+  bumpStreak();try{renderKpis()}catch(e){}
+  const q=it.q,ok=it.res.ok,cid=q.c.id,t=today();
+  const st=store.st[cid]||(store.st[cid]={s:0,c:0});st.s++;if(ok)st.c++;
+  const h=store.h[t]||(store.h[t]={s:0,c:0});h.s++;if(ok)h.c++;
+  if(q.rk){const e=store.er[q.rk]||(store.er[q.rk]={s:0,c:0});e.s++;if(ok)e.c++}
+  if(!q.gen){
+    store.seen[q.id]=1;
+    const r=store.sr[q.id];
+    if(!ok)store.sr[q.id]={b:0,d:plus(INT[0])};
+    else if(r&&r.d<=t){const b=r.b+1;if(b>=INT.length)delete store.sr[q.id];else store.sr[q.id]={b,d:plus(INT[b])}}
+  }
+  save();
+}
+function roast(note,rb){
+  const R=[
+   [5,["Score compatible avec une anesthésie générale. Bonne nouvelle : toi, au moins, tu ne te souviendras de rien.","Même un patient curarisé sans antagonisation aurait coché plus de bonnes réponses.","Ton BIS est à 0 et ton TOF à 0/4. On appelle le réanimateur ou on attend que ça se dissipe ?","Cette note, c'est l'hypocalcémie après la thyroïdectomie : précoce, profonde, et personne ne veut en parler.","Si cette session était un patient, on serait déjà en train de remplir la fiche de déclaration d'événement indésirable.","Tu as transformé le QCM en vrai shunt : beaucoup de cours en entrée, zéro échange à la sortie."]],
+   [8,["PaO₂ des connaissances : moins de 70 mmHg à deux reprises. Diagnostic posé, insuffisance révisionnelle chronique.","Même Child-Pugh te classerait C. Pronostic réservé, mais une greffe de fiches reste possible.","Tes réponses ont la demi-vie du rémifentanil : très courte et parfaitement indépendante de la durée de révision.","Tu as plus de réponses fausses qu'un ECG de patient en hyperkaliémie. Et le tracé est tout aussi inquiétant.","La SSPI te garde en observation : réveil cognitif retardé, probablement par accumulation de cours non métabolisés.","Même le respirateur en mode VS-AI fait plus d'efforts que toi sur cette série."]],
+   [10,["Presque la moyenne. Comme une préoxygénation de 2 minutes : on y croyait, mais la désaturation arrive quand même.","Si près du but… Comme une IOT au 2ᵉ essai : techniquement réussie, mais tout le monde a vu la sueur.","Ton score est hypotendu mais pas en choc. Un petit bolus de révision et ça devrait remonter.","Juste sous la moyenne : ta note fait de la vasoplégie, elle a besoin d'un peu de noradrénaline (et de relire la fiche).","C'est la note d'un curare à moitié antagonisé : ça respire, mais je n'extuberais pas tout de suite.","Encore 2 ou 3 points et on te laissait sortir de SSPI avec un Aldrete à 9."]],
+   [15,["Constantes stables, pas de désaturation : c'est une induction propre. On peut entretenir.","Score Aldrete à 9 : sortie de SSPI autorisée. Encore un petit effort et c'est la chambre avec vue.","Ta PAM de connaissances est au-dessus de 65 mmHg : les organes nobles sont bien perfusés.","Intubation au premier essai, Cormack 2 : du travail sérieux, le MAR hoche la tête.","SpO₂ à 96 % en air ambiant : rien d'alarmant, et un peu d'O₂ (de révisions) te ferait atteindre les 100 %.","Ton TOF est à 3/4 : la récupération est bien engagée, encore un peu de sugammadex de fiches et c'est parfait."]],
+   [20.01,["TOF 4/4, ratio à 100 % : décurarisation complète, tu peux être extubé sans crainte.","Induction, entretien, réveil : une anesthésie parfaite. Le chirurgien n'a même pas eu besoin de demander « ça dort ? ».","BIS entre 40 et 60, hémodynamique plate comme un lac : on encadre ce dossier d'anesthésie.","Le MAR te laisse la salle tout seul. C'est le plus beau compliment qu'on puisse recevoir au bloc.","Check-list HAS validée, zéro événement indésirable : l'hémovigilance et la pharmacovigilance n'ont rien à déclarer.","Un score pareil mérite le respect éternel de la SSPI et le meilleur café de la salle de pause."]]];
+  const tier=R.find(([lim])=>note<lim)[1];let last=-1;try{last=+(localStorage.getItem("iadeqcmR")??-1)}catch(e){}let k=Math.floor(Math.random()*tier.length);if(tier.length>1&&k===last)k=(k+1)%tier.length;try{localStorage.setItem("iadeqcmR",k)}catch(e){}
+  rb.innerHTML=note<10?"<b>Le mot du MAR de garde</b>":note<15?"<b>Le mot du MAR de garde : c'est bien parti</b>":"<b>Le mot du MAR de garde : chapeau</b>";rb.style.background=note<10?"var(--ambl)":note<15?"var(--tl)":"var(--okl)";rb.append(tier[k]+(note<10?" Allez, on relit la fiche et on retente.":""));rb.hidden=false;
+}
+const barLine=(k,p)=>`<div class="line"><span>${esc(k)}</span><div class="bar"><i style="width:${p}%;background:${p<50?"var(--ko)":p<75?"var(--amb)":"var(--ok)"}"></i></div><b>${p} %</b></div>`;
+function finish(){
+  clearInterval(timerId);
+  const done=S.items.filter(x=>S.mode==="exam"?x.ans.size:x.done);
+  if(S.mode==="exam")done.forEach(it=>{it.res=grade(it);it.done=true;record(it)});
+  const n=done.length||1;
+  const pts=done.reduce((s,x)=>s+(S.scoring==="all"?(x.res.ok?1:0):x.res.part),0);
+  const exact=done.filter(x=>x.res.ok).length;
+  $("#sc").innerHTML=`${(20*pts/n).toFixed(1).replace(".",",")}<small> / 20</small>`;
+  let d=`${exact} question${exact>1?"s":""} entièrement juste${exact>1?"s":""} sur ${done.length} · notation ${S.scoring==="all"?"tout ou rien":"partielle"}`;
+  if(S.mode==="exam"){const s=Math.floor((Date.now()-S.t0)/1000);d+=` · ${Math.floor(s/60)} min ${s%60} s`}
+  $("#scd").textContent=d;
+  roast(20*pts/n,$("#roast"));
+  const by={};
+  done.forEach(x=>{const k=x.q.c.titre;(by[k]||(by[k]={n:0,p:0})).n++;by[k].p+=S.scoring==="all"?(x.res.ok?1:0):x.res.part});
+  $("#bycourse").innerHTML=Object.entries(by).sort((a,b)=>a[1].p/a[1].n-b[1].p/b[1].n).map(([k,v])=>barLine(k.replace(/^Cas : /,"Cas · "),Math.round(100*v.p/v.n))).join("");
+  const wrong=done.filter(x=>!x.res.ok);
+  $("#revt").textContent=wrong.length?`Corrections des ${wrong.length} question${wrong.length>1?"s":""} à revoir`:"Toutes les réponses sont justes";
+  $("#review").innerHTML=wrong.map(x=>{const q=x.q;let li;if(q.t==="vf")li=`<li class="g">Réponse attendue : ${q.r?"Vrai":"Faux"}</li><li class="x">Ta réponse : ${x.ans.has(1)?"Vrai":"Faux"}</li>`;else li=q.o.map((o,i)=>{const g=q.r.includes(i),on=x.ans.has(i);return `<li class="${g?"g":on?"x":""}">${esc(o)}${g&&!on?" (oubliée)":""}${!g&&on?" (cochée à tort)":""}</li>`}).join("");return `<div class="rev"><span class="tag">${esc(q.c.titre)}</span>${q.svg?ecgBox(q):""}<p class="q">${esc(q.q)}</p><ul>${li}</ul><p>${esc(q.e)}</p></div>`}).join("");
+  const nd=dueIds().length;
+  $("#redo").textContent=nd?`Révision du jour (${nd})`:"Revoir mes erreurs";
+  $("#redo").hidden=!srIds().length;
+  renderKpis();show("results");
+}
+$("#again").addEventListener("click",()=>{renderPick();show("setup");refresh()});
+$("#redo").addEventListener("click",()=>{mode="rev";$("#revall").checked=!dueIds().length;renderPick();show("setup");refresh()});
+
+/* ---------- Tableaux à remplir ---------- */
+function startTab(){
+  const ts=shuf(selTables());
+  S={tab:true,list:ts.map(t=>({t,rows:shuf(t.rows),opts:t.cols.map((_,j)=>shuf([...new Set(t.rows.map(r=>r[j+1]))])),ans:{},done:false})),i:0,res:[]};
+  $("#timer").textContent="";show("quiz");renderTab();
+}
+function renderTab(){
+  const T=S.list[S.i],t=T.t,n=S.list.length;
+  $("#count").textContent=`Tableau ${S.i+1} / ${n}`;
+  segs(S.list,x=>x.done?(x.p>=.99?"g":x.p>=.6?"p":"b"):"");
+  $("#legend").innerHTML=`<span style="--c:var(--ok)">tout juste</span><span style="--c:var(--amb)">≥ 60 %</span><span style="--c:var(--ko)">moins de 60 %</span>`;
+  let h=`<span class="tag">Tableau à remplir</span><span class="tag k">Correction case par case</span><p class="q">${esc(t.titre)}</p>`;
+  h+=`<table class="ft"><thead><tr><th></th>${t.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+  T.rows.forEach((r,i)=>{h+=`<tr><th>${esc(r[0])}</th>`+t.cols.map((c,j)=>{const k=i+"_"+j,v=T.ans[k];let cls="",fix="";if(T.done){const ok=v===r[j+1];cls=ok?"good":"bad";if(!ok)fix=`<span class="fix">→ ${esc(r[j+1])}</span>`}return `<td data-l="${esc(c)}" class="${cls}"><select data-k="${k}" aria-label="${esc(r[0]+" · "+c)}" ${T.done?"disabled":""}><option value="">—</option>${T.opts[j].map((o,oi)=>`<option value="${oi}" ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>${fix}</td>`}).join("")+`</tr>`});
+  h+=`</tbody></table>`;
+  if(T.done)h+=`<div class="fb ${T.p>=.99?"ok":"ko"}"><b>${T.c} case${T.c>1?"s":""} juste${T.c>1?"s":""} sur ${T.n} (${Math.round(100*T.p)} %)</b>${T.p>=.99?"Tableau parfait.":"Les bonnes réponses sont indiquées sous chaque case fausse."}</div>`;
+  const last=S.i===n-1;
+  h+=`<div class="acts">${T.done?`<button class="btn" id="tnext">${last?"Voir le résultat":"Tableau suivant"}</button>`:`<button class="btn" id="tval">Valider le tableau</button>`}</div>`;
+  $("#qcard").innerHTML=h;
+}
+$("#qcard").addEventListener("change",e=>{if(!S||!S.tab)return;const s=e.target.closest("select[data-k]");if(!s)return;const T=S.list[S.i],j=+s.dataset.k.split("_")[1];if(s.value==="")delete T.ans[s.dataset.k];else T.ans[s.dataset.k]=T.opts[j][+s.value]});
+function tabClick(e){
+  const T=S.list[S.i];
+  if(e.target.id==="tval"){
+    let c=0,n=0;T.rows.forEach((r,i)=>T.t.cols.forEach((_,j)=>{n++;if(T.ans[i+"_"+j]===r[j+1])c++}));
+    Object.assign(T,{done:true,c,n,p:c/n});S.res.push(T);
+    bumpStreak();const tb=store.tb[T.t.id]||(store.tb[T.t.id]={n:0,best:0,last:0});tb.n++;tb.last=Math.round(100*T.p);tb.best=Math.max(tb.best,tb.last);save();renderKpis();
+    renderTab();window.scrollTo({top:0});return}
+  if(e.target.id==="tnext"){if(S.i<S.list.length-1){S.i++;renderTab();window.scrollTo({top:0})}else tabFinish()}
+}
+function tabFinish(){
+  const c=S.res.reduce((s,x)=>s+x.c,0),n=S.res.reduce((s,x)=>s+x.n,0)||1,note=20*c/n;
+  $("#sc").innerHTML=`${note.toFixed(1).replace(".",",")}<small> / 20</small>`;
+  $("#scd").textContent=`${c} case${c>1?"s":""} juste${c>1?"s":""} sur ${n} · ${S.res.length} tableau${S.res.length>1?"x":""}`;
+  roast(note,$("#roast"));
+  $("#bycourse").innerHTML=S.res.slice().sort((a,b)=>a.p-b.p).map(x=>barLine(x.t.titre,Math.round(100*x.p))).join("");
+  const bad=S.res.filter(x=>x.p<.99);
+  $("#revt").textContent=bad.length?"Cases à revoir":"Tous les tableaux sont justes";
+  $("#review").innerHTML=bad.map(x=>`<div class="rev"><span class="tag">${esc(x.t.titre)}</span><ul>${x.rows.flatMap((r,i)=>x.t.cols.map((col,j)=>{const v=x.ans[i+"_"+j];return v===r[j+1]?"":`<li class="x">${esc(r[0])} · ${esc(col)} : ${v?esc(v):"(vide)"} <span style="color:var(--ok)">→ ${esc(r[j+1])}</span></li>`})).join("")}</ul></div>`).join("");
+  $("#redo").hidden=true;S={tab:false,items:[]};
+  show("results");
+}
+
+/* ---------- Statistiques ---------- */
+function renderStats(){
+  const tot=KP[0],seen=Object.keys(store.seen).filter(i=>BYID[i]).length;
+  let s=0,c=0;for(const [k,v] of Object.entries(store.st))if(k!=="calc"&&k!=="ecg"){s+=v.s;c+=v.c}
+  const nd=dueIds().length,ns=srIds().length;
+  let h=`<div class="kpis" style="margin:0 0 16px">
+<div class="kpi"><b>${tot?Math.round(100*seen/tot):0}<small>%</small></b><span>de la banque vue</span><em>${seen} / ${tot} questions</em></div>
+<div class="kpi"><b>${s?Math.round(100*c/s):"–"}${s?"<small>%</small>":""}</b><span>réussite globale</span><em>${s} réponse${s>1?"s":""} aux QCM</em></div>
+<div class="kpi"><b>${ns}</b><span>en révision</span><em>questions ratées suivies</em></div>
+<div class="kpi"><b>${nd}</b><span>à revoir aujourd'hui</span><em>${nd?"mode Révision du jour":"rien de prévu"}</em></div></div>`;
+  // progression sur 30 jours
+  const days=[];for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);days.push([d,store.h[k]||{s:0,c:0}])}
+  const mx=Math.max(5,...days.map(x=>x[1].s)),W=600,H=170,bw=W/30;
+  let svg=`<svg viewBox="0 0 ${W} ${H+22}" role="img" aria-label="Questions répondues par jour sur 30 jours, justes et fausses">`;
+  for(const g of [0.5,1])svg+=`<line x1="0" x2="${W}" y1="${H-H*g}" y2="${H-H*g}" stroke="#1a3532" stroke-dasharray="3 4"/><text x="${W}" y="${H-H*g-4}" fill="#9db4b1" font-size="11" text-anchor="end">${Math.round(mx*g)}</text>`;
+  days.forEach(([d,v],i)=>{const x=i*bw+2,w=bw-4,hc=H*v.c/mx,hw=H*(v.s-v.c)/mx;
+    if(v.s)svg+=`<g><title>${d.toLocaleDateString("fr-FR")} : ${v.s} réponse${v.s>1?"s":""}, ${Math.round(100*v.c/v.s)} % justes</title><rect x="${x}" y="${H-hc}" width="${w}" height="${hc}" rx="2" fill="#4fe3c1"/><rect x="${x}" y="${H-hc-hw}" width="${w}" height="${hw}" rx="2" fill="#ff7a8a"/></g>`;
+    if(i%7===1||i===29)svg+=`<text x="${x+w/2}" y="${H+16}" fill="#9db4b1" font-size="11" text-anchor="middle">${i===29?"auj.":d.getDate()+"/"+(d.getMonth()+1)}</text>`});
+  svg+=`</svg>`;
+  const sum=a=>a.reduce((t,[,v])=>({s:t.s+v.s,c:t.c+v.c}),{s:0,c:0}),w1=sum(days.slice(23)),w0=sum(days.slice(16,23));
+  let trend=w1.s?`7 derniers jours : ${w1.s} réponse${w1.s>1?"s":""}, ${Math.round(100*w1.c/w1.s)} % justes`:"Aucune réponse ces 7 derniers jours";
+  if(w1.s&&w0.s){const dlt=Math.round(100*w1.c/w1.s)-Math.round(100*w0.c/w0.s);trend+=` (${dlt>=0?"+":""}${dlt} points par rapport à la semaine d'avant)`}
+  h+=`<div class="sgrid"><div class="panel chart"><h2>Progression sur 30 jours</h2>${svg}<div class="legend" style="margin:8px 0 0"><span style="--c:var(--ok)">justes</span><span style="--c:var(--ko)">fausses</span></div><p>${trend}.</p></div>`;
+  // points faibles
+  const weak=DATA.map(cr=>[cr,store.st[cr.id]]).filter(([,v])=>v&&v.s>=4).map(([cr,v])=>[cr,Math.round(100*v.c/v.s),v.s]).sort((a,b)=>a[1]-b[1]).slice(0,7);
+  h+=`<div class="panel"><h2>Tes points faibles</h2>${weak.length?weak.map(([cr,p,n])=>barLine(cr.titre.replace(/^Cas : /,"Cas · ")+` (${n} rép.)`,p)).join("")+`<div class="acts" style="justify-content:flex-start"><button class="btn sec" id="weakgo">S'entraîner sur ces cours</button></div>`:`<p class="empty">Réponds à au moins 4 questions d'un cours pour qu'il apparaisse ici.</p>`}</div></div>`;
+  // couverture par thème
+  h+=`<div class="sgrid"><div class="panel"><h2>Couverture de la banque</h2>${THEMES.map(t=>{const qs=DATA.filter(cr=>cr.theme===t).flatMap(cr=>cr.questions);const v=qs.filter(q=>store.seen[q.id]).length;return barLine(`${t} (${v}/${qs.length})`,qs.length?Math.round(100*v/qs.length):0)}).join("")}</div>`;
+  // répétition espacée
+  const bx=[0,0,0,0,0];for(const id of srIds())bx[store.sr[id].b]++;
+  h+=`<div class="panel"><h2>Répétition espacée</h2><div class="boxes">${bx.map((n,i)=>`<div><b>${n}</b><span>intervalle ${INT[i]} j</span></div>`).join("")}</div><p class="note">Une question avance d'une case à chaque réussite le jour prévu et sort du programme après la case « 30 j ».</p>`;
+  const es=store.st.ecg,ew=Object.entries(store.er).filter(([k,v])=>ECG.R[k]&&v.s>=2).map(([k,v])=>[ECG.R[k].n,Math.round(100*v.c/v.s),v.s]).sort((a,b)=>a[1]-b[1]).slice(0,6);
+  h+=`<div class="panel"><h2>Interprétation ECG</h2>${es?barLine(`Tous tracés confondus (${es.s} tracés)`,Math.round(100*es.c/es.s))+(ew.length?`<p class="note" style="margin:10px 0 4px">Tracés les moins bien reconnus</p>`+ew.map(([n,p,k])=>barLine(`${n} (${k})`,p)).join(""):""):`<p class="empty">Aucun tracé interprété pour l'instant.</p>`}</div>`;
+  const cs=store.st.calc,tbs=TABLES.filter(t=>store.tb[t.id]);
+  h+=`<h2 style="margin-top:18px">Calculs et tableaux</h2>${cs?barLine(`Calculs de doses (${cs.s} exercices)`,Math.round(100*cs.c/cs.s)):`<p class="empty">Aucun calcul fait pour l'instant.</p>`}${tbs.map(t=>barLine(`${t.titre} · meilleur score`,store.tb[t.id].best)).join("")}</div></div>`;
+  h+=`<div class="panel"><h2>Sauvegarde de ta progression</h2><p class="note" style="margin:0 0 12px">Pour passer d'un appareil à l'autre ou garder une copie : exporte un fichier, puis importe-le sur l'autre appareil. L'import fusionne avec la progression déjà présente, sans rien effacer.</p><div class="acts" style="justify-content:flex-start;margin-top:0"><button class="btn sec" id="expo">Exporter ma progression</button><button class="btn sec" id="impo">Importer un fichier</button><input type="file" id="impf" accept=".json,application/json" hidden></div><p class="note" id="impmsg" role="status"></p></div>`;
+  $("#statsp").innerHTML=h;
+  $("#expo").addEventListener("click",()=>{try{const b=new Blob([JSON.stringify(store)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`progression-qcm-iade-${today()}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$("#impmsg").textContent="Fichier de progression téléchargé."}catch(e){$("#impmsg").textContent="Export impossible sur ce navigateur."}});
+  $("#impo").addEventListener("click",()=>$("#impf").click());
+  $("#impf").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const r=JSON.parse(t);if(!r||typeof r!=="object"||!r.st)throw 0;store=merge(store,r);norm();if(r.idv!==2)delete store.idv;migrateIds();save();renderKpis();renderStats();$("#impmsg").textContent="Progression importée et fusionnée."}).catch(()=>{$("#impmsg").textContent="Ce fichier n'est pas une sauvegarde valide de l'application."})});
+  const b=$("#weakgo");if(b)b.addEventListener("click",()=>{sel=new Set(weak.map(([cr])=>cr.id));mode="train";refresh();window.scrollTo({top:0})});
+}
+}
+
+</script>
+<div class="pwa" id="pwaup" hidden><p><b>Nouvelle version disponible</b><br>Nouvelles questions ou corrections.</p><button class="btn" id="pwago">Mettre à jour</button></div>
+<div class="pwa" id="pwain" hidden><p id="pwatxt"></p><button class="btn" id="pwainst" hidden>Installer</button><button class="x" id="pwax" aria-label="Fermer">×</button></div>
+<script>
+(()=>{const $=s=>document.querySelector(s);
+if("serviceWorker" in navigator){
+  let waiting=null,reloading=false;
+  const show=w=>{waiting=w;$("#pwaup").hidden=false};
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)show(reg.waiting);
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)show(w)})});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+    setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloading){reloading=true;location.reload()}});
+  $("#pwago").addEventListener("click",()=>{if(waiting)waiting.postMessage("skip");else location.reload()});
+}
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+let dismissed=false;try{dismissed=localStorage.getItem("iadeqcmInst")==="1"}catch(e){}
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let prompt=null;
+if(!standalone&&!dismissed){
+  if(ios){$("#pwatxt").innerHTML="<b>Installe l'application</b><br>Touche Partager, puis « Sur l'écran d'accueil ».";$("#pwain").hidden=false}
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt=e;$("#pwatxt").innerHTML="<b>Installe l'application</b><br>Accès direct depuis l'écran d'accueil, même hors ligne.";$("#pwainst").hidden=false;$("#pwain").hidden=false});
+}
+$("#pwainst").addEventListener("click",async()=>{if(!prompt)return;prompt.prompt();await prompt.userChoice.catch(()=>{});prompt=null;$("#pwain").hidden=true});
+$("#pwax").addEventListener("click",()=>{$("#pwain").hidden=true;try{localStorage.setItem("iadeqcmInst","1")}catch(e){}});
+})();
+</script>
+</body>
+</html>
