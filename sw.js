@@ -1,5 +1,5 @@
-// Service worker : version 5b7f306346
-const V="qcm-iade-5b7f306346";
+// Service worker : version 144edec3aa
+const V="qcm-iade-144edec3aa";
 const CORE=["./","index.html","data.json","tables.json","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"}))))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=="qcm-iade-fonts").map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
