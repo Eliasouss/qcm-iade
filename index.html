@@ -169,12 +169,12 @@ main{padding:22px 0 48px}
 <h2>Options</h2>
 <div class="opts">
 <div><label for="nb">Nombre de questions</label><select id="nb"><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option><option value="60">60</option><option value="9999">Toutes</option></select></div>
-<div id="scorebox"><label for="score">Notation</label><select id="score"><option value="all">Tout ou rien par QCM</option><option value="part">Points partiels par proposition</option></select></div>
 <div id="typesbox"><span style="font-size:14px;color:var(--mut)">Types de questions</span>
 <label class="cb"><input type="checkbox" id="tq" checked>QCM (une ou plusieurs réponses)</label>
 <label class="cb"><input type="checkbox" id="tv" checked>Vrai / faux</label>
 </div>
 </div>
+<p class="note"><b>Notation</b> : 1 point par question. Sur un QCM, chaque faute (proposition cochée à tort ou bonne réponse oubliée) retire 0,5 point ; à partir de 2 fautes, la question vaut 0.</p>
 <p class="note">Questions rédigées à partir de tes fiches de cours ; le format et les cas cliniques s'inspirent des annales S1 des promotions 2024-2026 et 2025-2027.</p>
 </div>
 <div class="start" id="startbar"><p id="avail">…</p><button class="btn" id="go">Commencer</button></div>
@@ -359,7 +359,7 @@ function refresh(){
   $("#pick").hidden=!(mode==="train"||mode==="exam");
   $("#revp").hidden=mode!=="rev";$("#calcp").hidden=mode!=="calc";$("#ecgp").hidden=mode!=="ecg";$("#tabp").hidden=mode!=="tab";$("#statsp").hidden=mode!=="stats";
   $("#optp").hidden=mode==="stats"||mode==="tab";$("#startbar").hidden=mode==="stats";
-  $("#typesbox").hidden=!(mode==="train"||mode==="exam");$("#scorebox").hidden=mode==="calc"||mode==="ecg";
+  $("#typesbox").hidden=!(mode==="train"||mode==="exam");
   if(mode==="rev")$("#revtxt").textContent=nd?`${nd} question${nd>1?"s":""} prévue${nd>1?"s":""} aujourd'hui sur ${ns} en cours de révision.`:ns?`Aucune question prévue aujourd'hui. ${ns} question${ns>1?"s":""} en cours de révision, la prochaine le ${fmtDay(nextDue())}.`:"Aucune erreur enregistrée pour l'instant : les questions que tu rates en entraînement ou en examen arriveront ici.";
   if(mode==="stats"){renderStats();return}
   let n,txt;
@@ -575,7 +575,7 @@ function build(){
 }
 $("#go").addEventListener("click",()=>{
   if(mode==="tab"){startTab();return}
-  S={items:build(),i:0,mode:mode==="exam"?"exam":"train",scoring:(mode==="calc"||mode==="ecg")?"all":$("#score").value,t0:Date.now(),src:mode};
+  S={items:build(),i:0,mode:mode==="exam"?"exam":"train",t0:Date.now(),src:mode};
   show("quiz");
   clearInterval(timerId);$("#timer").textContent="";
   if(S.mode==="exam")timerId=setInterval(tick,1000);
@@ -588,16 +588,17 @@ $("#quit").addEventListener("click",()=>{if(S.tab){if(S.res.length)tabFinish();e
 function grade(it){
   const q=it.q;
   if(q.t==="vf"){const ok=it.ans.has(q.r?1:0);return{ok,part:ok?1:0}}
-  const good=new Set(q.r);let right=0;
-  q.o.forEach((_,i)=>{if(good.has(i)===it.ans.has(i))right++});
-  return{ok:right===q.o.length,part:right/q.o.length};
+  // 1 faute (case cochée à tort ou bonne réponse oubliée) = −0,5 point ; 2 fautes ou plus = 0
+  const good=new Set(q.r);let f=0;
+  q.o.forEach((_,i)=>{if(good.has(i)!==it.ans.has(i))f++});
+  return{ok:f===0,f,part:Math.max(0,1-.5*f)};
 }
 function kind(q){return q.rk?"DII · une seule réponse":q.gen?"Calcul · une seule réponse":q.t==="vf"?"Vrai ou faux":q.t==="u"?"Une seule réponse":"Une ou plusieurs réponses"}
 function segs(list,cls){const sg=$("#segs"),n=list.length;if(n>60){sg.className="prog flat";sg.innerHTML=`<i style="width:${100*S.i/n}%"></i>`;$("#legend").innerHTML="";return}sg.className="prog";sg.innerHTML=list.map((x,k)=>{let c=cls(x);if(k===S.i&&!c)c="c";return `<i class="${c}"></i>`}).join("")}
 function renderQ(){
   const it=S.items[S.i],q=it.q,n=S.items.length;
   $("#count").textContent=`Question ${S.i+1} / ${n}`;
-  segs(S.items,x=>S.mode==="exam"?(x.ans.size?"d":""):(x.done&&x.res?(x.res.ok?"g":(x.q.t==="m"&&x.res.part>=.6)?"p":"b"):""));
+  segs(S.items,x=>S.mode==="exam"?(x.ans.size?"d":""):(x.done&&x.res?(x.res.ok?"g":x.res.part===.5?"p":"b"):""));
   $("#legend").innerHTML=S.mode==="exam"?`<span style="--c:var(--blue)">répondue</span><span style="--c:var(--line)">à faire</span>`:`<span style="--c:var(--ok)">juste</span><span style="--c:var(--amb)">presque</span><span style="--c:var(--ko)">faux</span>`;
   const reveal=it.done&&S.mode==="train";
   let h=`<span class="tag">${esc(q.c.titre.replace(/^Cas : /,"Cas clinique · "))}</span><span class="tag k">${kind(q)}</span>`;
@@ -610,7 +611,7 @@ function renderQ(){
   }else{
     h+=`<div class="ans">`+it.perm.map((oi,k)=>{const on=it.ans.has(oi);let c=on?"on":"",st="";if(reveal){const g=q.r.includes(oi);if(g&&on){c="good";st="Juste"}else if(!g&&on){c="bad";st="Faux"}else if(g){c="miss";st="À cocher"}}return `<button class="a ${c}" data-v="${oi}" ${it.done?"disabled":""}><span class="l">${L[k]}</span><span>${esc(q.o[oi])}</span>${st?`<span class="st">${st}</span>`:""}</button>`}).join("")+`</div>`;
   }
-  if(reveal){const r=it.res;h+=`<div class="fb ${r.ok?"ok":"ko"}"><b>${r.ok?"Bonne réponse":q.t!=="m"?"Mauvaise réponse":`Réponse incomplète ou fausse (${Math.round(r.part*100)} % des propositions justes)`}</b>${q.t==="vf"?`La réponse était « ${q.r?"Vrai":"Faux"} ». `:""}${esc(q.e)}${!q.gen&&!r.ok?" <br><i style=\"font-size:13px;opacity:.85\">Ajoutée à ta révision : elle reviendra demain.</i>":""}</div>`}
+  if(reveal){const r=it.res;h+=`<div class="fb ${r.ok?"ok":"ko"}"><b>${r.ok?"Bonne réponse · 1 point":q.t!=="m"?"Mauvaise réponse · 0 point":r.f===1?"Une faute · 0,5 point":`${r.f} fautes · 0 point`}</b>${q.t==="vf"?`La réponse était « ${q.r?"Vrai":"Faux"} ». `:""}${esc(q.e)}${!q.gen&&!r.ok?" <br><i style=\"font-size:13px;opacity:.85\">Ajoutée à ta révision : elle reviendra demain.</i>":""}</div>`}
   const last=S.i===n-1;
   h+=`<div class="acts">${S.i>0&&S.mode==="exam"?`<button class="btn sec" id="prev">Précédente</button>`:""}${!it.done&&S.mode==="train"?`<button class="btn" id="val" ${it.ans.size?"":"disabled"}>Valider</button>`:`<button class="btn" id="next" ${S.mode==="exam"&&!it.ans.size?"disabled":""}>${last?"Voir le résultat":"Suivante"}</button>`}</div>`;
   $("#qcard").innerHTML=h;
@@ -655,15 +656,15 @@ function finish(){
   const done=S.items.filter(x=>S.mode==="exam"?x.ans.size:x.done);
   if(S.mode==="exam")done.forEach(it=>{it.res=grade(it);it.done=true;record(it)});
   const n=done.length||1;
-  const pts=done.reduce((s,x)=>s+(S.scoring==="all"?(x.res.ok?1:0):x.res.part),0);
+  const pts=done.reduce((s,x)=>s+x.res.part,0);
   const exact=done.filter(x=>x.res.ok).length;
   $("#sc").innerHTML=`${(20*pts/n).toFixed(1).replace(".",",")}<small> / 20</small>`;
-  let d=`${exact} question${exact>1?"s":""} entièrement juste${exact>1?"s":""} sur ${done.length} · notation ${S.scoring==="all"?"tout ou rien":"partielle"}`;
+  let d=`${exact} question${exact>1?"s":""} entièrement juste${exact>1?"s":""} sur ${done.length} · 1 faute = 0,5 point, 2 fautes = 0`;
   if(S.mode==="exam"){const s=Math.floor((Date.now()-S.t0)/1000);d+=` · ${Math.floor(s/60)} min ${s%60} s`}
   $("#scd").textContent=d;
   roast(20*pts/n,$("#roast"));
   const by={};
-  done.forEach(x=>{const k=x.q.c.titre;(by[k]||(by[k]={n:0,p:0})).n++;by[k].p+=S.scoring==="all"?(x.res.ok?1:0):x.res.part});
+  done.forEach(x=>{const k=x.q.c.titre;(by[k]||(by[k]={n:0,p:0})).n++;by[k].p+=x.res.part});
   $("#bycourse").innerHTML=Object.entries(by).sort((a,b)=>a[1].p/a[1].n-b[1].p/b[1].n).map(([k,v])=>barLine(k.replace(/^Cas : /,"Cas · "),Math.round(100*v.p/v.n))).join("");
   const wrong=done.filter(x=>!x.res.ok);
   $("#revt").textContent=wrong.length?`Corrections des ${wrong.length} question${wrong.length>1?"s":""} à revoir`:"Toutes les réponses sont justes";
