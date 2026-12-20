@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QCM IADE semestre 1</title>
-<meta name="claude:search" content="Application d'entraînement aux QCM et questions vrai/faux pour les études d'infirmier anesthésiste (IADE), semestre 1. Modes entraînement, examen blanc chronométré, révision du jour en répétition espacée (une question ratée revient après 1, 3, 7, 15 puis 30 jours), calculs de doses générés à l'infini (bolus en mg/kg, débits de seringue, dilutions, demi-vie, volume de distribution, anesthésiques locaux) entraînement à l'interprétation ECG sur des tracés DII générés à chaque question (bradycardies et BAV, FA, flutter, TV, torsades, FV, ischémie, dyskaliémies, pacemaker, parasites), et tableaux à remplir corrigés case par case (hypnotiques, morphiniques, curares, halogénés, antidotes, PSL, ABO, EEG). Statistiques de progression, points faibles et couverture de la banque ; progression synchronisée entre appareils avec le compte Claude. Interface sombre inspirée d'un moniteur d'anesthésie, avec un mot humoristique du MAR de garde à la fin de chaque série.">
+<meta name="claude:search" content="Application d'entraînement aux QCM et questions vrai/faux pour les études d'infirmier anesthésiste (IADE), semestre 1. Modes entraînement, examen blanc chronométré, révision du jour en répétition espacée (une question ratée revient après 1, 3, 7, 15 puis 30 jours), calculs de doses générés à l'infini (bolus en mg/kg, débits de seringue, dilutions, demi-vie, volume de distribution, anesthésiques locaux) interprétation de capnogrammes et de courbes de pression du respirateur, entraînement à l'interprétation ECG sur des tracés DII générés à chaque question (bradycardies et BAV, FA, flutter, TV, torsades, FV, ischémie, dyskaliémies, pacemaker, parasites), et tableaux à remplir corrigés case par case (hypnotiques, morphiniques, curares, halogénés, antidotes, PSL, ABO, EEG). Statistiques de progression, points faibles et couverture de la banque ; progression synchronisée entre appareils avec le compte Claude. Interface sombre inspirée d'un moniteur d'anesthésie, avec un mot humoristique du MAR de garde à la fin de chaque série.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +43,10 @@ h1,h2,h3{line-height:1.15;margin:0;font-family:var(--hd)}
 .boxes b{display:block;font-family:var(--hd);font-size:26px;color:var(--amb)}
 .boxes span{font-size:12px;color:var(--mut)}
 .empty{color:var(--mut);font-size:14px;margin:0}
+.rep{margin-top:12px}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13.5px;padding:10px 0;min-height:44px;cursor:pointer}
+.lnk:hover{color:var(--t)}
+.rep textarea{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14.5px;resize:vertical}
 .ecg{margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#06100f}
 .ecgw{overflow-x:auto}
 .ecgw svg{display:block;width:100%;min-width:640px;height:auto}
@@ -83,7 +87,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:66ch;font-size:15px}
 </style>
 <header><div class="wrap">
 <div class="brand"><svg width="120" height="28" viewBox="0 0 120 28" fill="none" aria-hidden="true"><path d="M0 16h28l5-12 8 22 6-14 4 4h69" stroke="#4fe3c1" stroke-width="2.4" stroke-linejoin="round"/></svg><h1>QCM IADE · semestre 1</h1></div>
-<p>Entraîne-toi sur tes cours, au format des annales : QCM à une ou plusieurs réponses, vrai/faux, cas cliniques, calculs de doses, interprétation ECG et tableaux à remplir.</p>
+<p>Entraîne-toi sur tes cours, au format des annales : QCM à une ou plusieurs réponses, vrai/faux, cas cliniques, calculs de doses, interprétation ECG, courbes respiratoires et tableaux à remplir.</p>
 <p id="sync" class="sync">Progression enregistrée sur cet appareil</p>
 <div class="kpis" id="kpis"><div class="kpi"><b>…</b><span>chargement</span></div></div>
 </div></header>
@@ -134,6 +138,7 @@ main{padding:22px 0 48px}
 <button class="mode" data-m="rev" aria-pressed="false"><b>Révision du jour</b><span id="errcount">Répétition espacée de tes erreurs</span></button>
 <button class="mode" data-m="calc" aria-pressed="false"><b>Calculs de doses</b><span>Exercices générés à l'infini</span></button>
 <button class="mode" data-m="ecg" aria-pressed="false"><b>Interprétation ECG</b><span>Tracés générés, DII au scope</span></button>
+<button class="mode" data-m="vent" aria-pressed="false"><b>Courbes respiratoires</b><span>Capnographie et pressions</span></button>
 <button class="mode" data-m="tab" aria-pressed="false"><b>Tableaux à remplir</b><span>Corrigés case par case</span></button>
 <button class="mode" data-m="stats" aria-pressed="false"><b>Statistiques</b><span>Progression et points faibles</span></button>
 </div>
@@ -158,6 +163,11 @@ main{padding:22px 0 48px}
 <h2>Familles de tracés</h2>
 <div class="row" id="ecgs"></div>
 <p class="note">Tracés en DII générés à chaque question, d'après le cours « ECG appliqué au bloc opératoire » : bradycardies et BAV, tachycardies et arrêt, ischémie, troubles ioniques, pacemaker, alternance électrique et parasites. Les tracés sont schématiques : ils reprennent les critères du cours, pas l'aspect exact d'un vrai scope.</p>
+</div>
+<div class="panel" id="ventp" hidden>
+<h2>Types de courbes</h2>
+<div class="row" id="vents"></div>
+<p class="note">Capnogrammes et courbes de pression des voies aériennes générés à chaque question, d'après le cours de ventilation mécanique périopératoire : capnogramme normal, bronchospasme, réinhalation, intubation œsophagienne, obstruction, encoche de reprise ventilatoire, hypo et hyperventilation, chute brutale, débranchement, hypermétabolisme ; pressions de crête et de plateau en volume contrôlé. Les courbes sont schématiques.</p>
 </div>
 <div class="panel" id="tabp" hidden>
 <h2>Tableaux</h2>
@@ -334,6 +344,7 @@ function init(){
   DATA.forEach(c=>sel.add(c.id));
   $("#calcs").innerHTML=Object.entries(CAT).map(([k,c])=>`<button class="chip" data-k="${k}" aria-pressed="true">${esc(c.lab)}</button>`).join("");
   $("#ecgs").innerHTML=Object.entries(ECG.GROUPS).map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="true">${esc(l)}</button>`).join("");
+  $("#vents").innerHTML=Object.entries(VENT.GROUPS).map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="true">${esc(l)}</button>`).join("");
   $("#tabs").innerHTML=TABLES.map(t=>`<button class="chip" data-tb="${t.id}" aria-pressed="true">${esc(t.titre)}</button>`).join("");
   renderPick();refresh();
 }
@@ -357,7 +368,7 @@ function refresh(){
   const nd=dueIds().length,ns=srIds().length;
   const ec=$("#errcount");ec.textContent=nd?`${nd} question${nd>1?"s":""} à revoir aujourd'hui`:ns?`Rien aujourd'hui · ${ns} en cours`:"Répétition espacée de tes erreurs";ec.className=nd?"due":"";
   $("#pick").hidden=!(mode==="train"||mode==="exam");
-  $("#revp").hidden=mode!=="rev";$("#calcp").hidden=mode!=="calc";$("#ecgp").hidden=mode!=="ecg";$("#tabp").hidden=mode!=="tab";$("#statsp").hidden=mode!=="stats";
+  $("#revp").hidden=mode!=="rev";$("#calcp").hidden=mode!=="calc";$("#ecgp").hidden=mode!=="ecg";$("#ventp").hidden=mode!=="vent";$("#tabp").hidden=mode!=="tab";$("#statsp").hidden=mode!=="stats";
   $("#optp").hidden=mode==="stats"||mode==="tab";$("#startbar").hidden=mode==="stats";
   $("#typesbox").hidden=!(mode==="train"||mode==="exam");
   if(mode==="rev")$("#revtxt").textContent=nd?`${nd} question${nd>1?"s":""} prévue${nd>1?"s":""} aujourd'hui sur ${ns} en cours de révision.`:ns?`Aucune question prévue aujourd'hui. ${ns} question${ns>1?"s":""} en cours de révision, la prochaine le ${fmtDay(nextDue())}.`:"Aucune erreur enregistrée pour l'instant : les questions que tu rates en entraînement ou en examen arriveront ici.";
@@ -365,6 +376,7 @@ function refresh(){
   let n,txt;
   if(mode==="calc"){n=[...document.querySelectorAll("#calcs .chip[aria-pressed=true]")].length;txt=n?"Exercices de calcul générés à chaque série":"Choisis au moins un type de calcul"}
   else if(mode==="ecg"){n=[...document.querySelectorAll("#ecgs .chip[aria-pressed=true]")].length;txt=n?"Tracés générés à chaque série":"Choisis au moins une famille de tracés"}
+  else if(mode==="vent"){n=[...document.querySelectorAll("#vents .chip[aria-pressed=true]")].length;txt=n?"Courbes générées à chaque série":"Choisis au moins un type de courbe"}
   else if(mode==="tab"){n=selTables().length;txt=`${n} tableau${n>1?"x":""} sélectionné${n>1?"s":""}`}
   else{n=pool().length;txt=mode==="rev"?`${n} question${n>1?"s":""} à revoir`:`${n} questions disponibles dans ta sélection`}
   $("#avail").textContent=txt;$("#go").disabled=!n;
@@ -381,7 +393,7 @@ $("#modes").addEventListener("click",e=>{const b=e.target.closest(".mode");if(b)
 $("#themes").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.t;const ids=DATA.filter(c=>t==="*"||c.theme===t).map(c=>c.id);const all=ids.every(i=>sel.has(i));if(t==="*"){sel.clear();if(!all)ids.forEach(i=>sel.add(i))}else{sel.clear();ids.forEach(i=>sel.add(i))}refresh()});
 $("#groups").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;e.preventDefault();const ids=DATA.filter(c=>c.theme===b.dataset.g).map(c=>c.id);const all=ids.every(i=>sel.has(i));ids.forEach(i=>all?sel.delete(i):sel.add(i));refresh()});
 $("#groups").addEventListener("change",e=>{const i=e.target.dataset.c;if(!i)return;e.target.checked?sel.add(i):sel.delete(i);refresh()});
-for(const id of ["#calcs","#tabs","#ecgs"])$(id).addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");refresh()});
+for(const id of ["#calcs","#tabs","#ecgs","#vents"])$(id).addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true");refresh()});
 $("#tq").addEventListener("change",refresh);$("#tv").addEventListener("change",refresh);$("#revall").addEventListener("change",refresh);
 
 /* ---------- Générateur de calculs ---------- */
@@ -550,11 +562,116 @@ return{question,GROUPS,R};
 })();
 
 const ECGCAT={id:"ecg",titre:"Interprétation ECG",theme:"ECG"};
+/* ---------- Générateur de courbes : capnographie et pression des voies aériennes ---------- */
+const VENT=(()=>{
+const rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.round(rnd(a,b));
+const sm=(x)=>x<=0?0:x>=1?1:x*x*(3-2*x); // montée douce
+// un cycle de capnogramme : t dans [0,T[, renvoie mmHg
+// o: et (plateau), base, rise (durée phase II), shark (forme en aileron), slope (pente phase III), fall (durée phase IV), cleft
+function capCycle(t,T,o){
+  const ti=T*(o.ie||.35),te=T-ti; // inspiration puis expiration
+  const b=o.base||0;
+  if(t<ti){ // phase I fin + inspiration : la courbe retombe (phase IV) puis reste basse
+    const f=o.fall||.18;
+    if(t<f)return b+(o.prev-b)*(1-sm(t/f));
+    return b;
+  }
+  const x=t-ti; // expiration
+  const d=o.delay||.12; // phase I : espace mort
+  if(x<d)return b;
+  const y=x-d,L=te-d;
+  let v;
+  if(o.shark){v=b+(o.et-b)*(1-Math.exp(-y/(L*.42)))/(1-Math.exp(-1/.42))}
+  else{const r=o.rise||.12;v=y<r?b+(o.et*.9-b)*sm(y/r):b+o.et*.9+(o.et*.1)*((y-r)/(L-r))}
+  if(o.cleft&&y>L*.45&&y<L*.7){v-=o.et*.35*Math.sin(Math.PI*(y-L*.45)/(L*.25))}
+  return v;
+}
+const R={
+ cnorm:{g:"capno",n:"Capnogramme normal",e:"Quatre phases : I (ligne de base à 0, gaz de l'espace mort), II (montée rapide, gaz alvéolaire), III (plateau alvéolaire légèrement ascendant, l'EtCO₂ est lue à sa fin), IV (retour rapide à 0 à l'inspiration). EtCO₂ cible 30-35 mmHg.",cap:true,
+  f(){const et=rnd(33,38);return{fn:t=>({et}),fr:rint(12,14),et:Math.round(et)}}},
+ cbron:{g:"capno",n:"Bronchospasme (trouble ventilatoire obstructif)",e:"Aspect en « aileron de requin » : l'angle α s'ouvre, la phase III devient très ascendante, sans vrai plateau. L'air alvéolaire se vide lentement. Approfondir l'anesthésie, bronchodilatateurs, FiO₂ 100 %, allonger le temps expiratoire.",cap:true,
+  f(){const et=rnd(36,44);return{fn:()=>({et,shark:true}),fr:rint(12,14),et:Math.round(et)}}},
+ creb:{g:"capno",n:"Réinhalation de CO₂",e:"La courbe ne revient pas à 0 pendant l'inspiration (ligne de base élevée, angle β augmenté) : le patient réinspire du CO₂. Cause typique : chaux sodée saturée. Changer la chaux, augmenter le débit de gaz frais, vérifier les valves.",cap:true,
+  f(){const et=rnd(40,46),b=rnd(6,9);return{fn:()=>({et,base:b}),fr:rint(12,14),et:Math.round(et)}}},
+ coeso:{g:"capno",n:"Intubation œsophagienne",e:"Pas de plateau : quelques ondes d'amplitude décroissante (CO₂ présent dans l'estomac après la ventilation au masque), puis plus rien. Le capnogramme est le meilleur signe de bonne position de la sonde : retirer la sonde, ventiler au masque, réintuber.",cap:true,
+  f(){const a=[rnd(14,18),rnd(8,10),rnd(4,5),rnd(1.5,2.5)];return{fn:(t,i)=>i<4?{et:a[i],shark:true}:{et:0},fr:rint(12,14),et:"0"}}},
+ cobs:{g:"capno",n:"Obstruction mécanique",e:"Phase IV en pente douce : l'obstacle (sonde coudée, bouchon, grosse tumeur) n'est pas surmonté par la puissance du ventilateur, le gaz alvéolaire est chassé lentement. Vérifier la sonde et le circuit, aspirer.",cap:true,
+  f(){const et=rnd(34,40);return{fn:()=>({et,fall:.9}),fr:rint(12,14),et:Math.round(et)}}},
+ ccleft:{g:"capno",n:"Encoche sur le plateau (reprise d'une ventilation spontanée)",e:"Une encoche (« curare cleft ») creuse la phase III : le patient fait un effort inspiratoire pendant l'expiration. Elle signe une curarisation qui s'estompe ou une anesthésie trop légère : vérifier le TOF et la profondeur d'anesthésie.",cap:true,
+  f(){const et=rnd(34,40);return{fn:(t,i)=>({et,cleft:i%2===0||Math.random()<.6}),fr:rint(12,14),et:Math.round(et)}}},
+ chypo:{g:"capno",n:"Hypoventilation alvéolaire",e:"Morphologie normale mais EtCO₂ élevée (> 45 mmHg), à volume minute insuffisant. Augmenter la fréquence ou le volume courant. Autres causes d'EtCO₂ élevée : douleur, hyperthermie, hyperthermie maligne, absorption de CO₂ en cœlioscopie.",cap:true,
+  f(){const et=rnd(52,60);return{fn:()=>({et}),fr:rint(7,9),et:Math.round(et)}}},
+ chyper:{g:"capno",n:"Hyperventilation alvéolaire",e:"Morphologie normale mais EtCO₂ basse (< 30 mmHg) avec un volume minute excessif. Diminuer la fréquence ou le volume courant, après avoir éliminé une baisse du débit cardiaque.",cap:true,
+  f(){const et=rnd(20,25);return{fn:()=>({et}),fr:rint(18,22),et:Math.round(et)}}},
+ cdrop:{g:"capno",n:"Chute brutale de l'EtCO₂ avec courbe conservée (bas débit)",e:"La courbe garde sa forme mais son amplitude s'effondre en quelques cycles : moins de CO₂ arrive aux poumons. Évoquer un arrêt cardio-respiratoire, une embolie pulmonaire, gazeuse ou amniotique, une hypotension sévère. Vérifier le pouls et la PA immédiatement.",cap:true,
+  f(){const et=rnd(34,38),lo=rnd(7,11),k=rint(3,4);return{fn:(t,i)=>({et:i<k?et:Math.max(lo,et*Math.pow(.55,i-k+1))}),fr:rint(12,14),et:Math.round(lo),n:8}}},
+ cdisc:{g:"capno",n:"Débranchement ou extubation",e:"Disparition brutale de la courbe, sans aucune onde : débranchement du circuit, extubation accidentelle, panne du respirateur (ou ligne de prélèvement débranchée). Vérifier tout le circuit, du patient à la machine, ventiler au ballon si besoin.",cap:true,
+  f(){const et=rnd(34,38),k=rint(3,4);return{fn:(t,i)=>i<k?{et}:{et:0,off:true},fr:rint(12,14),et:"0",n:7}}},
+ crise:{g:"capno",n:"Augmentation progressive à ventilation inchangée (hypermétabolisme)",e:"L'EtCO₂ monte de cycle en cycle alors que les réglages du respirateur n'ont pas changé : production de CO₂ accrue. Penser à l'hyperthermie maligne (avec tachycardie, rigidité, hyperthermie), mais aussi à l'insufflation de CO₂ en cœlioscopie ou à un lâcher de garrot.",cap:true,
+  f(){const a=rnd(36,40),z=rnd(56,64);return{fn:(t,i,n)=>({et:a+(z-a)*Math.min(1,i/(n-1))}),fr:rint(12,14),et:Math.round(z),long:true}}},
+ pnorm:{g:"paw",n:"Pressions normales",e:"En volume contrôlé avec pause télé-inspiratoire : pression de crête (débit et résistances) puis pression de plateau (compliance). Pression motrice = Pplat − PEP, objectif < 15 cmH₂O ; Pplat < 30 cmH₂O.",
+  f(){const pe=rint(4,6);return{pc:rint(17,22),pp:pe+rint(9,11),pe}}},
+ pres:{g:"paw",n:"Résistances augmentées (crête élevée, plateau normal)",e:"La pression de crête monte mais la pression de plateau reste normale : l'écart crête-plateau traduit des résistances élevées. Causes : bronchospasme, sonde coudée, mordue ou obstruée, sécrétions. Vérifier la sonde, aspirer, traiter un bronchospasme.",
+  f(){const pe=rint(4,6);return{pc:rint(35,42),pp:pe+rint(10,12),pe}}},
+ pcomp:{g:"paw",n:"Compliance diminuée (crête et plateau élevés)",e:"Crête et plateau montent ensemble, avec un écart conservé : le système respiratoire est moins compliant. Causes : pneumopéritoine, Trendelenburg, atélectasies, intubation sélective, pneumothorax, obésité. Pression motrice élevée : adapter les réglages et traiter la cause.",
+  f(){const pe=rint(4,6);return{pc:rint(36,42),pp:rint(31,35),pe}}},
+ pleak:{g:"paw",n:"Fuite ou débranchement (pression insuffisante)",e:"La pression ne monte presque pas à l'insufflation et le plateau ne tient pas : le volume s'échappe. Rechercher un débranchement, un ballonnet dégonflé ou une fuite du circuit ; le volume expiré mesuré est inférieur au volume réglé.",
+  f(){const pe=rint(0,2);return{pc:rint(7,10),pp:pe+rint(1,3),pe,leak:true}}},
+};
+const CONF={cnorm:["chypo","chyper","ccleft"],cbron:["cobs","creb","cnorm"],creb:["cbron","chypo","cnorm"],coeso:["cdisc","cdrop","cbron"],cobs:["cbron","creb","ccleft"],ccleft:["cnorm","cobs","cbron"],chypo:["crise","chyper","cnorm"],chyper:["chypo","cdrop","cnorm"],cdrop:["cdisc","coeso","chyper"],cdisc:["cdrop","coeso","pleak"],crise:["chypo","creb","cnorm"],pnorm:["pres","pcomp","pleak"],pres:["pcomp","pnorm","pleak"],pcomp:["pres","pnorm","pleak"],pleak:["pnorm","pres","cdisc"]};
+const GROUPS={capno:"Capnographie",paw:"Pression des voies aériennes"};
+let uid=0;
+function frame(W,H,L,T,yMax,ticks,unit,col,pts,label){
+  const id="v"+(++uid),y=v=>T+(H-T-B)*(1-v/yMax),B=24;
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><rect width="${W}" height="${H}" fill="#06100f"/>`;
+  for(const tk of ticks)g+=`<line x1="${L}" x2="${W-8}" y1="${y(tk).toFixed(1)}" y2="${y(tk).toFixed(1)}" stroke="#1f4a44" stroke-width="1" ${tk?'stroke-dasharray="4 5"':''}/><text x="${L-8}" y="${(y(tk)+4).toFixed(1)}" fill="#9db4b1" font-size="13" text-anchor="end" font-family="Inter,sans-serif">${tk}</text>`;
+  g+=`<text x="${L}" y="16" fill="#9db4b1" font-size="13" font-family="Inter,sans-serif">${unit}</text>`;
+  g+=`<polyline points="${pts.map(([a,b])=>`${a.toFixed(1)},${y(b).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  return g;
+}
+function capSvg(k){
+  const info=R[k].f(),fr=info.fr,T=60/fr,n=info.n||(info.long?15:Math.round(16/T)),DUR=n*T;
+  const W=1000,H=230,L=46,SR=60,pts=[];let prev=0;
+  for(let i=0;i<n;i++){
+    const o=Object.assign({prev},info.fn(0,i,n));
+    const m=Math.round(T*SR);let v=0;
+    for(let s=0;s<m;s++){const x=s/SR;
+      if(o.off)v=x<.2?prev*(1-sm(x/.2)):0;else v=capCycle(x,T,o);
+      pts.push([L+(W-L-8)*(i*T+x)/DUR,Math.max(0,v+(Math.random()-.5)*.4)]);}
+    prev=Math.max(0,v);
+  }
+  return{svg:frame(W,H,L,26,60,[0,20,40,60],"CO₂ (mmHg)","#f2d45a",pts,"Capnogramme"),meta:[`Capnographie · ${Math.round(DUR)} s`,`FR ${fr}/min`,`EtCO₂ affichée <b>${info.et}</b> mmHg`]};
+}
+function pawSvg(k){
+  const p=R[k].f(),fr=rint(12,14),T=60/fr,n=3,DUR=n*T,W=1000,H=230,L=46;
+  const ti=T/3,tins=ti*.75,pts=[];
+  for(let s=0;s<=DUR*80;s++){const t=s/80,x=t%T;let v;
+    if(x<tins){const a=x/tins;v=p.pe+(p.pc-p.pe)*(p.leak?Math.sqrt(a):(.15+.85*a));if(x<.05)v=p.pe+(v-p.pe)*x/.05}
+    else if(x<ti){const a=(x-tins)/(ti-tins);v=p.pp+(p.pc-p.pp)*Math.exp(-a*12)}
+    else{const a=(x-ti);v=p.pe+(p.pp-p.pe)*Math.exp(-a/.18)}
+    v+=(Math.random()-.5)*.25;pts.push([L+(W-L-8)*t/DUR,v])}
+  return{svg:frame(W,H,L,26,50,[0,10,20,30,40,50],"Paw (cmH₂O)","#7fb6ff",pts,"Courbe de pression des voies aériennes"),meta:["Volume contrôlé avec pause télé-inspiratoire",`Vt ${rint(420,480)} mL · FR ${fr}/min · PEP ${p.pe} cmH₂O`]};
+}
+function question(groups,cat){
+  const keys=Object.keys(R).filter(k=>groups.includes(R[k].g));
+  const k=pick(keys);
+  const d=R[k].cap?capSvg(k):pawSvg(k);
+  const o=[k];
+  for(const c of shuf(CONF[k]||[]))if(o.length<4&&!o.includes(c)&&R[c].g===R[k].g)o.push(c);
+  const same=shuf(Object.keys(R).filter(x=>R[x].g===R[k].g&&!o.includes(x)));
+  while(o.length<5&&same.length)o.push(same.pop());
+  return{t:"u",q:R[k].cap?"Comment interprétez-vous ce capnogramme ?":"Comment interprétez-vous cette courbe de pression ?",o:o.map(x=>R[x].n),r:[0],e:R[k].e,c:cat,rk:k,svg:d.svg,meta:d.meta,kind:R[k].cap?"Capnographie · une seule réponse":"Courbe de pression · une seule réponse",gen:true};
+}
+return{question,GROUPS,R};
+})();
+
+const VENTCAT={id:"vent",titre:"Capnographie et pressions",theme:"Courbes"};
 
 /* ---------- Séries de questions ---------- */
 function build(){
   const max=+$("#nb").value;
   if(mode==="calc"){const ks=[...document.querySelectorAll("#calcs .chip[aria-pressed=true]")].map(b=>b.dataset.k);const n=Math.min(max,30);const qs=[];for(let i=0;i<n;i++)qs.push(GENS[ks[i%ks.length]]());return shuf(qs).map(q=>({q,perm:shuf(q.o.map((_,i)=>i)),ans:new Set(),done:false,res:null}))}
+  if(mode==="vent"){const gs=[...document.querySelectorAll("#vents .chip[aria-pressed=true]")].map(b=>b.dataset.k);const n=Math.min(max,30);const qs=[];let last="";for(let i=0;i<n;i++){let q,k=0;do q=VENT.question(gs,VENTCAT);while(q.rk===last&&++k<5);last=q.rk;qs.push(q)}return qs.map(q=>({q,perm:shuf(q.o.map((_,i)=>i)),ans:new Set(),done:false,res:null}))}
   if(mode==="ecg"){const gs=[...document.querySelectorAll("#ecgs .chip[aria-pressed=true]")].map(b=>b.dataset.k);const n=Math.min(max,30);const qs=[];let last="";for(let i=0;i<n;i++){let q,k=0;do q=ECG.question(gs,()=>ECGCAT);while(q.rk===last&&++k<5);last=q.rk;qs.push(q)}return qs.map(q=>({q,perm:shuf(q.o.map((_,i)=>i)),ans:new Set(),done:false,res:null}))}
   const p=pool();
   let units;
@@ -593,7 +710,7 @@ function grade(it){
   q.o.forEach((_,i)=>{if(good.has(i)!==it.ans.has(i))f++});
   return{ok:f===0,f,part:Math.max(0,1-.5*f)};
 }
-function kind(q){return q.rk?"DII · une seule réponse":q.gen?"Calcul · une seule réponse":q.t==="vf"?"Vrai ou faux":q.t==="u"?"Une seule réponse":"Une ou plusieurs réponses"}
+function kind(q){return q.kind?q.kind:q.rk?"DII · une seule réponse":q.gen?"Calcul · une seule réponse":q.t==="vf"?"Vrai ou faux":q.t==="u"?"Une seule réponse":"Une ou plusieurs réponses"}
 function segs(list,cls){const sg=$("#segs"),n=list.length;if(n>60){sg.className="prog flat";sg.innerHTML=`<i style="width:${100*S.i/n}%"></i>`;$("#legend").innerHTML="";return}sg.className="prog";sg.innerHTML=list.map((x,k)=>{let c=cls(x);if(k===S.i&&!c)c="c";return `<i class="${c}"></i>`}).join("")}
 function renderQ(){
   const it=S.items[S.i],q=it.q,n=S.items.length;
@@ -612,11 +729,13 @@ function renderQ(){
     h+=`<div class="ans">`+it.perm.map((oi,k)=>{const on=it.ans.has(oi);let c=on?"on":"",st="";if(reveal){const g=q.r.includes(oi);if(g&&on){c="good";st="Juste"}else if(!g&&on){c="bad";st="Faux"}else if(g){c="miss";st="À cocher"}}return `<button class="a ${c}" data-v="${oi}" ${it.done?"disabled":""}><span class="l">${L[k]}</span><span>${esc(q.o[oi])}</span>${st?`<span class="st">${st}</span>`:""}</button>`}).join("")+`</div>`;
   }
   if(reveal){const r=it.res;h+=`<div class="fb ${r.ok?"ok":"ko"}"><b>${r.ok?"Bonne réponse · 1 point":q.t!=="m"?"Mauvaise réponse · 0 point":r.f===1?"Une faute · 0,5 point":`${r.f} fautes · 0 point`}</b>${q.t==="vf"?`La réponse était « ${q.r?"Vrai":"Faux"} ». `:""}${esc(q.e)}${!q.gen&&!r.ok?" <br><i style=\"font-size:13px;opacity:.85\">Ajoutée à ta révision : elle reviendra demain.</i>":""}</div>`}
+  if(reveal)h+=`<div class="rep" data-i="${S.i}"><button class="lnk" data-rep>Signaler une erreur sur cette question</button></div>`;
   const last=S.i===n-1;
   h+=`<div class="acts">${S.i>0&&S.mode==="exam"?`<button class="btn sec" id="prev">Précédente</button>`:""}${!it.done&&S.mode==="train"?`<button class="btn" id="val" ${it.ans.size?"":"disabled"}>Valider</button>`:`<button class="btn" id="next" ${S.mode==="exam"&&!it.ans.size?"disabled":""}>${last?"Voir le résultat":"Suivante"}</button>`}</div>`;
   $("#qcard").innerHTML=h;
 }
 $("#qcard").addEventListener("click",e=>{
+  if(repClick(e))return;
   if(S.tab)return tabClick(e);
   const it=S.items[S.i],q=it.q;
   const a=e.target.closest(".a");
@@ -625,7 +744,38 @@ $("#qcard").addEventListener("click",e=>{
   if(e.target.id==="prev"){S.i--;renderQ();return}
   if(e.target.id==="next"){if(S.mode==="exam"){it.res=grade(it)}if(S.i<S.items.length-1){S.i++;renderQ()}else finish()}
 });
-const ecgBox=q=>`<div class="ecg"><div class="ecgw">${q.svg}</div><div class="ecgm"><span>25 mm/s · 10 mm/mV · 1 grand carreau = 0,2 s</span><span>FC scope <b>${esc(q.fc)}</b>${q.fc==="---"?"":" /min"}</span><span>${esc(q.ctx)}</span></div></div>`;
+const ecgBox=q=>q.meta?`<div class="ecg"><div class="ecgw">${q.svg}</div><div class="ecgm">${q.meta.map(m=>`<span>${m}</span>`).join("")}</div></div>`:`<div class="ecg"><div class="ecgw">${q.svg}</div><div class="ecgm"><span>25 mm/s · 10 mm/mV · 1 grand carreau = 0,2 s</span><span>FC scope <b>${esc(q.fc)}</b>${q.fc==="---"?"":" /min"}</span><span>${esc(q.ctx)}</span></div></div>`;
+/* ---------- Signaler une erreur ---------- */
+const strip=h=>String(h).replace(/<[^>]+>/g,"");
+function repText(it,com){
+  const q=it.q,L2="ABCDEFGH";let t="Signalement · QCM IADE\n";
+  t+=`Question : ${q.gen?(q.rk||"exercice généré"):q.id} · ${q.c.titre}\n`;
+  if(q.c.v)t+=`Cas : ${q.c.v}\n`;
+  if(q.meta)t+=`Tracé : ${q.meta.map(strip).join(" · ")}\n`;
+  else if(q.fc!=null)t+=`Tracé : FC ${q.fc} · ${q.ctx||""}\n`;
+  t+=`${q.q}\n`;
+  if(q.t==="vf")t+=`Réponse attendue : ${q.r?"Vrai":"Faux"}${it.ans.size?` · ma réponse : ${it.ans.has(1)?"Vrai":"Faux"}`:""}\n`;
+  else (it.perm||q.o.map((_,i)=>i)).forEach((i,k)=>{t+=`${L2[k]}. ${q.o[i]}${q.r.includes(i)?" [juste]":""}${it.ans.has(i)?" [cochée]":""}\n`});
+  t+=`Correction : ${q.e}\n`;
+  t+=`Remarque : ${com||"(aucune)"}`;
+  return t;
+}
+function repClick(e){
+  const b=e.target.closest("[data-rep],[data-repcopy],[data-repshare]");if(!b)return false;
+  const box=b.closest(".rep");if(!box)return false;
+  const it=box.dataset.w!=null?S.wrong[+box.dataset.w]:S.items[+box.dataset.i];
+  if(b.hasAttribute("data-rep")){
+    box.innerHTML=`<label class="note" style="display:block;margin:0 0 6px">Qu'est-ce qui ne va pas ? (réponse fausse, coquille, divergence avec ton cours…)</label><textarea rows="3" class="reptxt"></textarea><div class="acts" style="justify-content:flex-start;margin-top:8px"><button class="btn sec" data-repcopy>Copier le signalement</button>${navigator.share?`<button class="btn sec" data-repshare>Partager</button>`:""}</div><p class="note repmsg" role="status"></p><textarea class="repout" rows="6" readonly hidden></textarea>`;
+    box.querySelector(".reptxt").focus();return true;
+  }
+  const t=repText(it,box.querySelector(".reptxt").value.trim()),msg=box.querySelector(".repmsg");
+  if(b.hasAttribute("data-repshare")){navigator.share({title:"Signalement QCM IADE",text:t}).catch(()=>{});return true}
+  const fallback=()=>{const o=box.querySelector(".repout");o.value=t;o.hidden=false;o.focus();o.select();msg.textContent="Copie automatique impossible : le texte est sélectionné ci-dessous, copie-le puis colle-le dans ta conversation avec Claude."};
+  try{navigator.clipboard.writeText(t).then(()=>{msg.textContent="Signalement copié : colle-le dans ta conversation avec Claude, ou envoie-le à la personne qui gère l'application."},fallback)}catch(err){fallback()}
+  return true;
+}
+$("#review").addEventListener("click",e=>{if(S&&S.wrong)repClick(e)});
+
 function record(it){
   bumpStreak();try{renderKpis()}catch(e){}
   const q=it.q,ok=it.res.ok,cid=q.c.id,t=today();
@@ -668,7 +818,8 @@ function finish(){
   $("#bycourse").innerHTML=Object.entries(by).sort((a,b)=>a[1].p/a[1].n-b[1].p/b[1].n).map(([k,v])=>barLine(k.replace(/^Cas : /,"Cas · "),Math.round(100*v.p/v.n))).join("");
   const wrong=done.filter(x=>!x.res.ok);
   $("#revt").textContent=wrong.length?`Corrections des ${wrong.length} question${wrong.length>1?"s":""} à revoir`:"Toutes les réponses sont justes";
-  $("#review").innerHTML=wrong.map(x=>{const q=x.q;let li;if(q.t==="vf")li=`<li class="g">Réponse attendue : ${q.r?"Vrai":"Faux"}</li><li class="x">Ta réponse : ${x.ans.has(1)?"Vrai":"Faux"}</li>`;else li=q.o.map((o,i)=>{const g=q.r.includes(i),on=x.ans.has(i);return `<li class="${g?"g":on?"x":""}">${esc(o)}${g&&!on?" (oubliée)":""}${!g&&on?" (cochée à tort)":""}</li>`}).join("");return `<div class="rev"><span class="tag">${esc(q.c.titre)}</span>${q.svg?ecgBox(q):""}<p class="q">${esc(q.q)}</p><ul>${li}</ul><p>${esc(q.e)}</p></div>`}).join("");
+  $("#review").innerHTML=wrong.map(x=>{const q=x.q;let li;if(q.t==="vf")li=`<li class="g">Réponse attendue : ${q.r?"Vrai":"Faux"}</li><li class="x">Ta réponse : ${x.ans.has(1)?"Vrai":"Faux"}</li>`;else li=q.o.map((o,i)=>{const g=q.r.includes(i),on=x.ans.has(i);return `<li class="${g?"g":on?"x":""}">${esc(o)}${g&&!on?" (oubliée)":""}${!g&&on?" (cochée à tort)":""}</li>`}).join("");return `<div class="rev"><span class="tag">${esc(q.c.titre)}</span>${q.svg?ecgBox(q):""}<p class="q">${esc(q.q)}</p><ul>${li}</ul><p>${esc(q.e)}</p><div class="rep" data-w="${wrong.indexOf(x)}"><button class="lnk" data-rep>Signaler une erreur</button></div></div>`}).join("");
+  S.wrong=wrong;
   const nd=dueIds().length;
   $("#redo").textContent=nd?`Révision du jour (${nd})`:"Revoir mes erreurs";
   $("#redo").hidden=!srIds().length;
@@ -723,7 +874,7 @@ function tabFinish(){
 /* ---------- Statistiques ---------- */
 function renderStats(){
   const tot=KP[0],seen=Object.keys(store.seen).filter(i=>BYID[i]).length;
-  let s=0,c=0;for(const [k,v] of Object.entries(store.st))if(k!=="calc"&&k!=="ecg"){s+=v.s;c+=v.c}
+  let s=0,c=0;for(const [k,v] of Object.entries(store.st))if(k!=="calc"&&k!=="ecg"&&k!=="vent"){s+=v.s;c+=v.c}
   const nd=dueIds().length,ns=srIds().length;
   let h=`<div class="kpis" style="margin:0 0 16px">
 <div class="kpi"><b>${tot?Math.round(100*seen/tot):0}<small>%</small></b><span>de la banque vue</span><em>${seen} / ${tot} questions</em></div>
@@ -753,6 +904,8 @@ function renderStats(){
   h+=`<div class="panel"><h2>Répétition espacée</h2><div class="boxes">${bx.map((n,i)=>`<div><b>${n}</b><span>intervalle ${INT[i]} j</span></div>`).join("")}</div><p class="note">Une question avance d'une case à chaque réussite le jour prévu et sort du programme après la case « 30 j ».</p>`;
   const es=store.st.ecg,ew=Object.entries(store.er).filter(([k,v])=>ECG.R[k]&&v.s>=2).map(([k,v])=>[ECG.R[k].n,Math.round(100*v.c/v.s),v.s]).sort((a,b)=>a[1]-b[1]).slice(0,6);
   h+=`<div class="panel"><h2>Interprétation ECG</h2>${es?barLine(`Tous tracés confondus (${es.s} tracés)`,Math.round(100*es.c/es.s))+(ew.length?`<p class="note" style="margin:10px 0 4px">Tracés les moins bien reconnus</p>`+ew.map(([n,p,k])=>barLine(`${n} (${k})`,p)).join(""):""):`<p class="empty">Aucun tracé interprété pour l'instant.</p>`}</div>`;
+  const vs=store.st.vent,vw=Object.entries(store.er).filter(([k,v])=>VENT.R[k]&&v.s>=2).map(([k,v])=>[VENT.R[k].n,Math.round(100*v.c/v.s),v.s]).sort((a,b)=>a[1]-b[1]).slice(0,6);
+  h+=`<div class="panel"><h2>Capnographie et pressions</h2>${vs?barLine(`Toutes courbes confondues (${vs.s} courbes)`,Math.round(100*vs.c/vs.s))+(vw.length?`<p class="note" style="margin:10px 0 4px">Courbes les moins bien reconnues</p>`+vw.map(([n,p,k])=>barLine(`${n} (${k})`,p)).join(""):""):`<p class="empty">Aucune courbe interprétée pour l'instant.</p>`}</div>`;
   const cs=store.st.calc,tbs=TABLES.filter(t=>store.tb[t.id]);
   h+=`<h2 style="margin-top:18px">Calculs et tableaux</h2>${cs?barLine(`Calculs de doses (${cs.s} exercices)`,Math.round(100*cs.c/cs.s)):`<p class="empty">Aucun calcul fait pour l'instant.</p>`}${tbs.map(t=>barLine(`${t.titre} · meilleur score`,store.tb[t.id].best)).join("")}</div></div>`;
   h+=`<div class="panel"><h2>Sauvegarde de ta progression</h2><p class="note" style="margin:0 0 12px">Pour passer d'un appareil à l'autre ou garder une copie : exporte un fichier, puis importe-le sur l'autre appareil. L'import fusionne avec la progression déjà présente, sans rien effacer.</p><div class="acts" style="justify-content:flex-start;margin-top:0"><button class="btn sec" id="expo">Exporter ma progression</button><button class="btn sec" id="impo">Importer un fichier</button><input type="file" id="impf" accept=".json,application/json" hidden></div><p class="note" id="impmsg" role="status"></p></div>`;
