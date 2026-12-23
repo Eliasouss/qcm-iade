@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QCM IADE semestre 1</title>
-<meta name="claude:search" content="Application d'entraînement aux QCM et questions vrai/faux pour les études d'infirmier anesthésiste (IADE), semestre 1. Modes entraînement, examen blanc chronométré, révision du jour en répétition espacée (une question ratée revient après 1, 3, 7, 15 puis 30 jours), calculs de doses générés à l'infini (bolus en mg/kg, débits de seringue, dilutions, demi-vie, volume de distribution, anesthésiques locaux) interprétation de capnogrammes et de courbes de pression du respirateur, entraînement à l'interprétation ECG sur des tracés DII générés à chaque question (bradycardies et BAV, FA, flutter, TV, torsades, FV, ischémie, dyskaliémies, pacemaker, parasites), et tableaux à remplir corrigés case par case (hypnotiques, morphiniques, curares, halogénés, antidotes, PSL, ABO, EEG). Statistiques de progression, points faibles et couverture de la banque ; progression synchronisée entre appareils avec le compte Claude. Interface sombre inspirée d'un moniteur d'anesthésie, avec un mot humoristique du MAR de garde à la fin de chaque série.">
+<meta name="claude:search" content="Application d'entraînement aux QCM et questions vrai/faux pour les études d'infirmier anesthésiste (IADE), semestre 1. Modes entraînement, partiels blancs chronométrés au format des annales, situations d'urgence pas à pas (anaphylaxie, hyperthermie maligne, intoxication aux anesthésiques locaux, arrêt cardiaque), révision du jour en répétition espacée (une question ratée revient après 1, 3, 7, 15 puis 30 jours), calculs de doses générés à l'infini (bolus en mg/kg, débits de seringue, dilutions, demi-vie, volume de distribution, anesthésiques locaux) interprétation de capnogrammes et de courbes de pression du respirateur, entraînement à l'interprétation ECG sur des tracés DII générés à chaque question (bradycardies et BAV, FA, flutter, TV, torsades, FV, ischémie, dyskaliémies, pacemaker, parasites), et tableaux à remplir corrigés case par case (hypnotiques, morphiniques, curares, halogénés, antidotes, PSL, ABO, EEG). Statistiques de progression, points faibles et couverture de la banque ; progression synchronisée entre appareils avec le compte Claude. Interface sombre inspirée d'un moniteur d'anesthésie, avec un mot humoristique du MAR de garde à la fin de chaque série.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +43,26 @@ h1,h2,h3{line-height:1.15;margin:0;font-family:var(--hd)}
 .boxes b{display:block;font-family:var(--hd);font-size:26px;color:var(--amb)}
 .boxes span{font-size:12px;color:var(--mut)}
 .empty{color:var(--mut);font-size:14px;margin:0}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.pcard{text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:13px 14px;min-height:60px}
+.pcard b{display:block;font-family:var(--hd);font-size:15.5px;margin-bottom:3px}
+.pcard span{font-size:13px;color:var(--mut)}
+.pcard[aria-pressed=true]{border-color:var(--t);background:var(--tl)}
+#ptime{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);padding:0 12px;font-size:15px;max-width:100%}
+.prog i.cur{box-shadow:0 0 0 2px var(--t)}
+.scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:0 0 14px}
+.scope div{background:#06100f;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.scope span{display:block;font-size:12px;color:var(--mut)}
+.scope b{font-family:var(--hd);font-size:16.5px;color:var(--t);white-space:nowrap}
+#count,#timer,#quit{white-space:nowrap}
+.nav{margin-top:18px;border-top:1px solid var(--line);padding-top:8px}
+.nav summary{cursor:pointer;color:var(--t);font-size:14.5px;font-weight:600;padding:10px 0;min-height:44px}
+.nav div{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.nav button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mut);font-size:14px}
+.nav button.d{background:var(--bluel);border-color:var(--blue);color:var(--ink)}
+.nav button.cur{border-color:var(--t);box-shadow:0 0 0 1px var(--t)}
+.pst{display:grid;gap:6px;margin:0 0 12px;font-size:14px;color:var(--mut)}
+.pst .bar{height:8px;margin:0}
 .rep{margin-top:12px}
 .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13.5px;padding:10px 0;min-height:44px;cursor:pointer}
 .lnk:hover{color:var(--t)}
@@ -87,7 +107,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:66ch;font-size:15px}
 </style>
 <header><div class="wrap">
 <div class="brand"><svg width="120" height="28" viewBox="0 0 120 28" fill="none" aria-hidden="true"><path d="M0 16h28l5-12 8 22 6-14 4 4h69" stroke="#4fe3c1" stroke-width="2.4" stroke-linejoin="round"/></svg><h1>QCM IADE · semestre 1</h1></div>
-<p>Entraîne-toi sur tes cours, au format des annales : QCM à une ou plusieurs réponses, vrai/faux, cas cliniques, calculs de doses, interprétation ECG, courbes respiratoires et tableaux à remplir.</p>
+<p>Entraîne-toi sur tes cours, au format des annales : QCM à une ou plusieurs réponses, vrai/faux, cas cliniques, calculs de doses, interprétation ECG, courbes respiratoires, situations d'urgence et tableaux à remplir.</p>
 <p id="sync" class="sync">Progression enregistrée sur cet appareil</p>
 <div class="kpis" id="kpis"><div class="kpi"><b>…</b><span>chargement</span></div></div>
 </div></header>
@@ -134,14 +154,35 @@ main{padding:22px 0 48px}
 <h2>Mode</h2>
 <div class="modes" id="modes">
 <button class="mode" data-m="train" aria-pressed="true"><b>Entraînement</b><span>Correction et explication après chaque question</span></button>
-<button class="mode" data-m="exam" aria-pressed="false"><b>Examen blanc</b><span>Chronomètre, correction à la fin</span></button>
+<button class="mode" data-m="exam" aria-pressed="false"><b>Partiel blanc</b><span>Format des annales, chronométré</span></button>
 <button class="mode" data-m="rev" aria-pressed="false"><b>Révision du jour</b><span id="errcount">Répétition espacée de tes erreurs</span></button>
 <button class="mode" data-m="calc" aria-pressed="false"><b>Calculs de doses</b><span>Exercices générés à l'infini</span></button>
 <button class="mode" data-m="ecg" aria-pressed="false"><b>Interprétation ECG</b><span>Tracés générés, DII au scope</span></button>
 <button class="mode" data-m="vent" aria-pressed="false"><b>Courbes respiratoires</b><span>Capnographie et pressions</span></button>
+<button class="mode" data-m="urg" aria-pressed="false"><b>Situations d'urgence</b><span>Le patient évolue selon tes choix</span></button>
 <button class="mode" data-m="tab" aria-pressed="false"><b>Tableaux à remplir</b><span>Corrigés case par case</span></button>
 <button class="mode" data-m="stats" aria-pressed="false"><b>Statistiques</b><span>Progression et points faibles</span></button>
 </div>
+</div>
+<div class="panel" id="resume" hidden>
+<h2>Partiel en cours</h2>
+<p id="restxt" style="margin:0 0 12px;color:var(--mut);font-size:14.5px"></p>
+<div class="acts" style="justify-content:flex-start;margin-top:0"><button class="btn" id="resgo">Reprendre</button><button class="btn sec" id="resdel">Abandonner ce partiel</button></div>
+</div>
+<div class="panel" id="partp" hidden>
+<h2>Épreuve</h2>
+<div class="pcards" id="parts"></div>
+<div id="ptbox" hidden>
+<label for="ptime" style="font-size:14px;color:var(--mut);display:block;margin:14px 0 6px">Temps</label>
+<select id="ptime"><option value="1">Durée officielle</option><option value="0.5">Moitié du temps (sans rédaction)</option></select>
+<p class="note">Découpage, durées et nombre de questions repris de l'évaluation du semestre 1 de la promotion 2025-2027. Les questions à rédiger des annales sont remplacées par des QCM et des calculs, plus rapides à traiter : la moitié du temps est plus réaliste.</p>
+<p class="note">Comme à l'examen : pas de calculatrice, pas de correction avant la fin, une question sans réponse vaut 0. « Toutes les questions », sous chaque question, permet d'y revenir. Si tu fermes l'application, tu peux reprendre, mais le chronomètre continue.</p>
+</div>
+</div>
+<div class="panel" id="urgp" hidden>
+<h2>Situations</h2>
+<div class="pcards" id="urgs"></div>
+<p class="note">7 décisions par situation. Chaque choix modifie le pronostic du patient et les constantes de l'étape suivante. Contenu tiré de tes fiches (Généralités, Hypnotiques, ECG) et, pour l'arrêt cardiaque, des recommandations européennes 2025. C'est un entraînement : au bloc, suis les aides cognitives et les protocoles de ton service.</p>
 </div>
 <div class="panel" id="pick">
 <h2>Cours</h2>
@@ -185,7 +226,7 @@ main{padding:22px 0 48px}
 </div>
 </div>
 <p class="note"><b>Notation</b> : 1 point par question. Sur un QCM, chaque faute (proposition cochée à tort ou bonne réponse oubliée) retire 0,5 point ; à partir de 2 fautes, la question vaut 0.</p>
-<p class="note">Questions rédigées à partir de tes fiches de cours ; le format et les cas cliniques s'inspirent des annales S1 des promotions 2024-2026 et 2025-2027.</p>
+<p class="note">Questions rédigées à partir de tes fiches de cours ; le format et les cas cliniques s'inspirent des annales S1 des promotions 2023-2025, 2024-2026 et 2025-2027.</p>
 </div>
 <div class="start" id="startbar"><p id="avail">…</p><button class="btn" id="go">Commencer</button></div>
 </section>
@@ -213,6 +254,7 @@ main{padding:22px 0 48px}
 .ans{display:grid;gap:10px}
 .a{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:13px 14px;min-height:48px;font-size:15.5px}
 .a:hover:not(:disabled){border-color:#2b5a54}
+.a>span:nth-child(2){flex:1;min-width:0}.a .st{flex:none}
 .a .l{flex:none;width:20px;font-family:var(--hd);font-weight:700;font-size:15px;color:#6f8b88}
 .a.on{border-color:var(--t);background:var(--tl)}
 .a.on .l{color:var(--t)}
@@ -256,7 +298,7 @@ main{padding:22px 0 48px}
 <div class="res">
 <div class="panel"><h2>Résultat</h2><div class="big" id="sc"></div><p id="scd" style="color:var(--mut);font-size:14px"></p><p id="roast" class="roast" hidden></p>
 <div class="acts" style="justify-content:flex-start"><button class="btn" id="again">Nouvelle série</button><button class="btn sec" id="redo">Revoir mes erreurs</button></div></div>
-<div class="panel"><h2>Par cours</h2><div id="bycourse"></div></div>
+<div class="panel"><h2 id="byt">Par cours</h2><div id="bycourse"></div></div>
 </div>
 <div class="panel"><h2 id="revt">Corrections</h2><div id="review"></div></div>
 </section>
@@ -269,14 +311,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const THEMES=["Biologie cellulaire","Physiologie","Pharmacologie","Fiches d'identité des médicaments","Techniques et matériel","Anesthésie selon l'intervention","Anesthésie selon le terrain","Vigilances et transfusion","Cas cliniques"];
 const L="ABCDEFGH";
 const INT=[1,3,7,15,30];
-let DATA=[],BYID={},TABLES=[],mode="train",sel=new Set(),S=null,timerId=null;
+let DATA=[],BYID={},TABLES=[],mode="train",sel=new Set(),S=null,timerId=null,quitT=null;
 let store={err:{},st:{},sr:{},seen:{},h:{},tb:{},er:{},t:0};
 try{store=Object.assign(store,JSON.parse(localStorage.getItem("iadeqcm1")||"{}"))}catch(e){}
 let KP=[0,0,0];
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today=()=>dkey(new Date());
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
-function norm(){for(const k of ["err","st","sr","seen","h","tb","er"])if(!store[k]||typeof store[k]!=="object")store[k]={};
+function norm(){for(const k of ["err","st","sr","seen","h","tb","er","ur"])if(!store[k]||typeof store[k]!=="object")store[k]={};
   // anciennes « erreurs » → répétition espacée, à revoir dès aujourd'hui
   for(const id of Object.keys(store.err)){if(!store.sr[id])store.sr[id]={b:0,d:today()}}
   store.err={};}
@@ -299,11 +341,13 @@ function push(){
 function merge(a,b){// a = local, b = distant ; garde le plus récent, sans perdre l'historique
   const n=(b.t||0)>(a.t||0)?b:a,o=n===a?b:a;
   const r=JSON.parse(JSON.stringify(n));
-  for(const k of ["st","sr","seen","h","tb","er"])if(!r[k])r[k]={};
+  for(const k of ["st","sr","seen","h","tb","er","ur"])if(!r[k])r[k]={};
   Object.assign(r.seen,o.seen||{},n.seen||{});
   for(const [d,v] of Object.entries(o.h||{}))if(!r.h[d]||r.h[d].s<v.s)r.h[d]=v;
   for(const [c,v] of Object.entries(o.st||{}))if(!r.st[c]||r.st[c].s<v.s)r.st[c]=v;
   for(const [c,v] of Object.entries(o.er||{}))if(!r.er[c]||r.er[c].s<v.s)r.er[c]=v;
+  for(const [c,v] of Object.entries(o.ur||{}))if(!r.ur[c]||r.ur[c].n<v.n)r.ur[c]=v;
+  {const m=new Map();for(const x of [...(o.pa||[]),...(n.pa||[])])m.set(x.d,x);if(m.size)r.pa=[...m.values()].sort((x,y)=>x.d-y.d).slice(-30)}
   for(const [c,v] of Object.entries(o.tb||{}))if(!r.tb[c]||r.tb[c].n<v.n)r.tb[c]=v;
   if(o.sk&&(!r.sk||o.sk.last>r.sk.last))r.sk=o.sk;
   return r;
@@ -333,7 +377,7 @@ document.addEventListener("visibilitychange",async()=>{
 function rerender(){if(!DATA.length)return;renderKpis();if($("#quiz").hidden&&$("#results").hidden){renderPick();refresh()}}
 
 /* ---------- Chargement ---------- */
-Promise.all([fetch("data.json").then(r=>r.json()),fetch("tables.json").then(r=>r.json()).catch(()=>[])]).then(([d,t])=>{DATA=d;TABLES=t;init();initSync()}).catch(()=>{$("#avail").textContent="Impossible de charger les questions."});
+Promise.all([fetch("data.json").then(r=>r.json()),fetch("tables.json").then(r=>r.json()).catch(()=>[]),fetch("urgences.json").then(r=>r.json()).catch(()=>[])]).then(([d,t,u])=>{DATA=d;TABLES=t;URG=u;init();initSync()}).catch(()=>{$("#avail").textContent="Impossible de charger les questions."});
 
 function init(){
   let nq=0,nc=0;
@@ -346,7 +390,7 @@ function init(){
   $("#ecgs").innerHTML=Object.entries(ECG.GROUPS).map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="true">${esc(l)}</button>`).join("");
   $("#vents").innerHTML=Object.entries(VENT.GROUPS).map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="true">${esc(l)}</button>`).join("");
   $("#tabs").innerHTML=TABLES.map(t=>`<button class="chip" data-tb="${t.id}" aria-pressed="true">${esc(t.titre)}</button>`).join("");
-  renderPick();refresh();
+  renderParts();renderUrgs();renderPick();refresh();
 }
 // anciens identifiants « cours-n » → identifiants stables (une seule fois)
 function migrateIds(){
@@ -367,14 +411,17 @@ function refresh(){
   document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
   const nd=dueIds().length,ns=srIds().length;
   const ec=$("#errcount");ec.textContent=nd?`${nd} question${nd>1?"s":""} à revoir aujourd'hui`:ns?`Rien aujourd'hui · ${ns} en cours`:"Répétition espacée de tes erreurs";ec.className=nd?"due":"";
-  $("#pick").hidden=!(mode==="train"||mode==="exam");
+  const P=curPart();$("#pick").hidden=!(mode==="train"||mode==="exam"&&!P);$("#partp").hidden=mode!=="exam";$("#ptbox").hidden=!P;$("#urgp").hidden=mode!=="urg";resumeInfo();
+  document.querySelectorAll("#parts .pcard").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===part));
   $("#revp").hidden=mode!=="rev";$("#calcp").hidden=mode!=="calc";$("#ecgp").hidden=mode!=="ecg";$("#ventp").hidden=mode!=="vent";$("#tabp").hidden=mode!=="tab";$("#statsp").hidden=mode!=="stats";
-  $("#optp").hidden=mode==="stats"||mode==="tab";$("#startbar").hidden=mode==="stats";
+  $("#optp").hidden=mode==="stats"||mode==="tab"||mode==="urg"||!!P;$("#startbar").hidden=mode==="stats";
   $("#typesbox").hidden=!(mode==="train"||mode==="exam");
   if(mode==="rev")$("#revtxt").textContent=nd?`${nd} question${nd>1?"s":""} prévue${nd>1?"s":""} aujourd'hui sur ${ns} en cours de révision.`:ns?`Aucune question prévue aujourd'hui. ${ns} question${ns>1?"s":""} en cours de révision, la prochaine le ${fmtDay(nextDue())}.`:"Aucune erreur enregistrée pour l'instant : les questions que tu rates en entraînement ou en examen arriveront ici.";
   if(mode==="stats"){renderStats();return}
   let n,txt;
-  if(mode==="calc"){n=[...document.querySelectorAll("#calcs .chip[aria-pressed=true]")].length;txt=n?"Exercices de calcul générés à chaque série":"Choisis au moins un type de calcul"}
+  if(P){n=partN(P);txt=`${n} questions en ${hm(partMin(P))}`}
+  else if(mode==="urg"){n=URG.length;txt=n?"7 décisions par situation":"Situations indisponibles"}
+  else if(mode==="calc"){n=[...document.querySelectorAll("#calcs .chip[aria-pressed=true]")].length;txt=n?"Exercices de calcul générés à chaque série":"Choisis au moins un type de calcul"}
   else if(mode==="ecg"){n=[...document.querySelectorAll("#ecgs .chip[aria-pressed=true]")].length;txt=n?"Tracés générés à chaque série":"Choisis au moins une famille de tracés"}
   else if(mode==="vent"){n=[...document.querySelectorAll("#vents .chip[aria-pressed=true]")].length;txt=n?"Courbes générées à chaque série":"Choisis au moins un type de courbe"}
   else if(mode==="tab"){n=selTables().length;txt=`${n} tableau${n>1?"x":""} sélectionné${n>1?"s":""}`}
@@ -558,7 +605,7 @@ function question(groups,cat){
   while(o.length<5)o.push(rest.pop());
   return{t:"u",q:"Quel est ce tracé ?",o:o.map(x=>R[x].n),r:[0],e:R[k].e,c:cat(k),rk:k,svg:s,fc,ctx:ctxOf(k),gen:true};
 }
-return{question,GROUPS,R};
+return{question,GROUPS,R,svg};
 })();
 
 const ECGCAT={id:"ecg",titre:"Interprétation ECG",theme:"ECG"};
@@ -640,7 +687,7 @@ function capSvg(k){
       pts.push([L+(W-L-8)*(i*T+x)/DUR,Math.max(0,v+(Math.random()-.5)*.4)]);}
     prev=Math.max(0,v);
   }
-  return{svg:frame(W,H,L,26,60,[0,20,40,60],"CO₂ (mmHg)","#f2d45a",pts,"Capnogramme"),meta:[`Capnographie · ${Math.round(DUR)} s`,`FR ${fr}/min`,`EtCO₂ affichée <b>${info.et}</b> mmHg`]};
+  return{et:info.et,svg:frame(W,H,L,26,60,[0,20,40,60],"CO₂ (mmHg)","#f2d45a",pts,"Capnogramme"),meta:[`Capnographie · ${Math.round(DUR)} s`,`FR ${fr}/min`,`EtCO₂ affichée <b>${info.et}</b> mmHg`]};
 }
 function pawSvg(k){
   const p=R[k].f(),fr=rint(12,14),T=60/fr,n=3,DUR=n*T,W=1000,H=230,L=46;
@@ -662,7 +709,7 @@ function question(groups,cat){
   while(o.length<5&&same.length)o.push(same.pop());
   return{t:"u",q:R[k].cap?"Comment interprétez-vous ce capnogramme ?":"Comment interprétez-vous cette courbe de pression ?",o:o.map(x=>R[x].n),r:[0],e:R[k].e,c:cat,rk:k,svg:d.svg,meta:d.meta,kind:R[k].cap?"Capnographie · une seule réponse":"Courbe de pression · une seule réponse",gen:true};
 }
-return{question,GROUPS,R};
+return{question,GROUPS,R,capSvg};
 })();
 
 const VENTCAT={id:"vent",titre:"Capnographie et pressions",theme:"Courbes"};
@@ -692,15 +739,22 @@ function build(){
 }
 $("#go").addEventListener("click",()=>{
   if(mode==="tab"){startTab();return}
+  if(mode==="urg"){startUrg();return}
+  const P=curPart();if(P){const t=Date.now();startPart({items:buildPart(P),i:0,mode:"exam",src:"exam",part:P,t0:t,end:t+partMin(P)*60000});savePart();return}
   S={items:build(),i:0,mode:mode==="exam"?"exam":"train",t0:Date.now(),src:mode};
   show("quiz");
   clearInterval(timerId);$("#timer").textContent="";
   if(S.mode==="exam")timerId=setInterval(tick,1000);
   renderQ();
 });
-function tick(){const s=Math.floor((Date.now()-S.t0)/1000);$("#timer").textContent=`⏱ ${Math.floor(s/60)} min ${String(s%60).padStart(2,"0")} s`}
-function show(id){["setup","quiz","results"].forEach(v=>$("#"+v).hidden=v!==id);window.scrollTo({top:0})}
-$("#quit").addEventListener("click",()=>{if(S.tab){if(S.res.length)tabFinish();else{show("setup");refresh()}return}if(S.items.some(x=>x.done||(S.mode==="exam"&&x.ans.size)))finish();else{clearInterval(timerId);show("setup");refresh()}});
+function tick(){
+  if(S.part){const r=Math.ceil((S.end-Date.now())/1000);if(r<=0){finish();return}const e=$("#timer");e.textContent=`⏱ ${r>=3600?Math.floor(r/3600)+":":""}${String(Math.floor(r%3600/60)).padStart(2,"0")}:${String(r%60).padStart(2,"0")}`;e.style.color=r<=600?"var(--ko)":"";return}
+  $("#timer").style.color="";const s=Math.floor((Date.now()-S.t0)/1000);$("#timer").textContent=`⏱ ${Math.floor(s/60)} min ${String(s%60).padStart(2,"0")} s`}
+function show(id){clearTimeout(quitT);delete $("#quit").dataset.ok;if(id==="quiz")$("#quit").textContent=S&&S.part?"Rendre la copie":"Arrêter";["setup","quiz","results"].forEach(v=>$("#"+v).hidden=v!==id);window.scrollTo({top:0})}
+$("#quit").addEventListener("click",()=>{
+  if(S.urg){show("setup");refresh();return}
+  if(S.part){const b=$("#quit"),left=S.items.filter(x=>!x.ans.size).length;if(!b.dataset.ok){b.dataset.ok=1;b.textContent=left?`Confirmer (${left} sans réponse)`:"Confirmer";quitT=setTimeout(()=>{delete b.dataset.ok;b.textContent=S&&S.part?"Rendre la copie":"Arrêter"},4000);return}finish();return}
+  if(S.tab){if(S.res.length)tabFinish();else{show("setup");refresh()}return}if(S.items.some(x=>x.done||(S.mode==="exam"&&x.ans.size)))finish();else{clearInterval(timerId);show("setup");refresh()}});
 
 function grade(it){
   const q=it.q;
@@ -711,14 +765,15 @@ function grade(it){
   return{ok:f===0,f,part:Math.max(0,1-.5*f)};
 }
 function kind(q){return q.kind?q.kind:q.rk?"DII · une seule réponse":q.gen?"Calcul · une seule réponse":q.t==="vf"?"Vrai ou faux":q.t==="u"?"Une seule réponse":"Une ou plusieurs réponses"}
-function segs(list,cls){const sg=$("#segs"),n=list.length;if(n>60){sg.className="prog flat";sg.innerHTML=`<i style="width:${100*S.i/n}%"></i>`;$("#legend").innerHTML="";return}sg.className="prog";sg.innerHTML=list.map((x,k)=>{let c=cls(x);if(k===S.i&&!c)c="c";return `<i class="${c}"></i>`}).join("")}
+function segs(list,cls){const sg=$("#segs"),n=list.length;if(n>60){sg.className="prog flat";sg.innerHTML=`<i style="width:${100*S.i/n}%"></i>`;$("#legend").innerHTML="";return}sg.className="prog";sg.innerHTML=list.map((x,k)=>{let c=cls(x);if(k===S.i)c=S.part?(c+" cur"):(c||"c");return `<i class="${c}" data-j="${k}"></i>`}).join("")}
 function renderQ(){
   const it=S.items[S.i],q=it.q,n=S.items.length;
   $("#count").textContent=`Question ${S.i+1} / ${n}`;
   segs(S.items,x=>S.mode==="exam"?(x.ans.size?"d":""):(x.done&&x.res?(x.res.ok?"g":x.res.part===.5?"p":"b"):""));
   $("#legend").innerHTML=S.mode==="exam"?`<span style="--c:var(--blue)">répondue</span><span style="--c:var(--line)">à faire</span>`:`<span style="--c:var(--ok)">juste</span><span style="--c:var(--amb)">presque</span><span style="--c:var(--ko)">faux</span>`;
   const reveal=it.done&&S.mode==="train";
-  let h=`<span class="tag">${esc(q.c.titre.replace(/^Cas : /,"Cas clinique · "))}</span><span class="tag k">${kind(q)}</span>`;
+  if(S.part)savePart();
+  let h=`<span class="tag">${S.part?esc(it.ue)+(q.c.v?" · Cas clinique":""):esc(q.c.titre.replace(/^Cas : /,"Cas clinique · "))}</span><span class="tag k">${kind(q)}</span>`;
   if(S.src==="rev"&&store.sr[q.id])h+=`<span class="tag">Révision · étape ${store.sr[q.id].b+1} / 5</span>`;
   if(q.c.v)h+=`<div class="vig"><b>Cas clinique</b>${esc(q.c.v)}</div>`;
   if(q.svg)h+=ecgBox(q);
@@ -731,18 +786,22 @@ function renderQ(){
   if(reveal){const r=it.res;h+=`<div class="fb ${r.ok?"ok":"ko"}"><b>${r.ok?"Bonne réponse · 1 point":q.t!=="m"?"Mauvaise réponse · 0 point":r.f===1?"Une faute · 0,5 point":`${r.f} fautes · 0 point`}</b>${q.t==="vf"?`La réponse était « ${q.r?"Vrai":"Faux"} ». `:""}${esc(q.e)}${!q.gen&&!r.ok?" <br><i style=\"font-size:13px;opacity:.85\">Ajoutée à ta révision : elle reviendra demain.</i>":""}</div>`}
   if(reveal)h+=`<div class="rep" data-i="${S.i}"><button class="lnk" data-rep>Signaler une erreur sur cette question</button></div>`;
   const last=S.i===n-1;
-  h+=`<div class="acts">${S.i>0&&S.mode==="exam"?`<button class="btn sec" id="prev">Précédente</button>`:""}${!it.done&&S.mode==="train"?`<button class="btn" id="val" ${it.ans.size?"":"disabled"}>Valider</button>`:`<button class="btn" id="next" ${S.mode==="exam"&&!it.ans.size?"disabled":""}>${last?"Voir le résultat":"Suivante"}</button>`}</div>`;
+  h+=`<div class="acts">${S.i>0&&S.mode==="exam"?`<button class="btn sec" id="prev">Précédente</button>`:""}${!it.done&&S.mode==="train"?`<button class="btn" id="val" ${it.ans.size?"":"disabled"}>Valider</button>`:`<button class="btn" id="next" ${S.mode==="exam"&&!S.part&&!it.ans.size?"disabled":""}>${last?(S.part?"Revenir au début":"Voir le résultat"):S.part&&!it.ans.size?"Passer":"Suivante"}</button>`}</div>`;
+  if(S.part)h+=`<details class="nav"${S.navOpen?" open":""}><summary>Toutes les questions</summary><div>${S.items.map((x,k)=>`<button data-go="${k}" class="${x.ans.size?"d":""}${k===S.i?" cur":""}" aria-label="Question ${k+1}${x.ans.size?", répondue":""}">${k+1}</button>`).join("")}</div></details>`;
   $("#qcard").innerHTML=h;
 }
 $("#qcard").addEventListener("click",e=>{
   if(repClick(e))return;
+  if(S.urg)return urgClick(e);
   if(S.tab)return tabClick(e);
+  if(e.target.closest("summary")){S.navOpen=!e.target.closest("details").open;return}
+  const gb=e.target.closest("[data-go]");if(gb){S.i=+gb.dataset.go;renderQ();window.scrollTo({top:0});return}
   const it=S.items[S.i],q=it.q;
   const a=e.target.closest(".a");
   if(a&&!it.done){const v=+a.dataset.v;if(q.t==="m"){it.ans.has(v)?it.ans.delete(v):it.ans.add(v)}else{it.ans=new Set([v])}if(S.mode==="exam"){it.res=grade(it)}renderQ();return}
   if(e.target.id==="val"){it.done=true;it.res=grade(it);record(it);renderQ();return}
   if(e.target.id==="prev"){S.i--;renderQ();return}
-  if(e.target.id==="next"){if(S.mode==="exam"){it.res=grade(it)}if(S.i<S.items.length-1){S.i++;renderQ()}else finish()}
+  if(e.target.id==="next"){if(S.mode==="exam"){it.res=grade(it)}if(S.i<S.items.length-1){S.i++;renderQ()}else if(S.part){S.i=0;renderQ()}else finish()}
 });
 const ecgBox=q=>q.meta?`<div class="ecg"><div class="ecgw">${q.svg}</div><div class="ecgm">${q.meta.map(m=>`<span>${m}</span>`).join("")}</div></div>`:`<div class="ecg"><div class="ecgw">${q.svg}</div><div class="ecgm"><span>25 mm/s · 10 mm/mV · 1 grand carreau = 0,2 s</span><span>FC scope <b>${esc(q.fc)}</b>${q.fc==="---"?"":" /min"}</span><span>${esc(q.ctx)}</span></div></div>`;
 /* ---------- Signaler une erreur ---------- */
@@ -803,30 +862,157 @@ function roast(note,rb){
 const barLine=(k,p)=>`<div class="line"><span>${esc(k)}</span><div class="bar"><i style="width:${p}%;background:${p<50?"var(--ko)":p<75?"var(--amb)":"var(--ok)"}"></i></div><b>${p} %</b></div>`;
 function finish(){
   clearInterval(timerId);
-  const done=S.items.filter(x=>S.mode==="exam"?x.ans.size:x.done);
-  if(S.mode==="exam")done.forEach(it=>{it.res=grade(it);it.done=true;record(it)});
+  $("#timer").style.color="";
+  const done=S.items.filter(x=>S.part||(S.mode==="exam"?x.ans.size:x.done));
+  if(S.mode==="exam")done.forEach(it=>{it.res=it.ans.size?grade(it):{ok:false,f:9,part:0};it.done=true;if(it.ans.size)record(it)});
   const n=done.length||1;
   const pts=done.reduce((s,x)=>s+x.res.part,0);
   const exact=done.filter(x=>x.res.ok).length;
   $("#sc").innerHTML=`${(20*pts/n).toFixed(1).replace(".",",")}<small> / 20</small>`;
   let d=`${exact} question${exact>1?"s":""} entièrement juste${exact>1?"s":""} sur ${done.length} · 1 faute = 0,5 point, 2 fautes = 0`;
-  if(S.mode==="exam"){const s=Math.floor((Date.now()-S.t0)/1000);d+=` · ${Math.floor(s/60)} min ${s%60} s`}
+  if(S.part){const z=done.filter(x=>!x.ans.size).length;if(z)d+=` · ${z} sans réponse`;const s=Math.min(Date.now(),S.end)-S.t0;d+=` · ${hm(Math.max(1,Math.round(s/60000)))} sur ${hm(Math.round((S.end-S.t0)/60000))}`;(store.pa||(store.pa=[])).push({d:S.t0,p:S.part.id,n:Math.round(200*pts/n)/10});store.pa=store.pa.slice(-30);save();dropPart()}
+  else if(S.mode==="exam"){const s=Math.floor((Date.now()-S.t0)/1000);d+=` · ${Math.floor(s/60)} min ${s%60} s`}
   $("#scd").textContent=d;
   roast(20*pts/n,$("#roast"));
   const by={};
   done.forEach(x=>{const k=x.q.c.titre;(by[k]||(by[k]={n:0,p:0})).n++;by[k].p+=x.res.part});
-  $("#bycourse").innerHTML=Object.entries(by).sort((a,b)=>a[1].p/a[1].n-b[1].p/b[1].n).map(([k,v])=>barLine(k.replace(/^Cas : /,"Cas · "),Math.round(100*v.p/v.n))).join("");
+  $("#byt").textContent="Par cours";
+  let ueH="";if(S.part){const u={};done.forEach(x=>{(u[x.ue]||(u[x.ue]={n:0,p:0})).n++;u[x.ue].p+=x.res.part});ueH=`<p class="note" style="margin:0 0 4px">Par unité d'enseignement</p>`+Object.entries(u).map(([k,v])=>barLine(`${k} · ${(20*v.p/v.n).toFixed(1).replace(".",",")} / 20`,Math.round(100*v.p/v.n))).join("")+`<p class="note" style="margin:14px 0 4px">Par cours</p>`}
+  $("#bycourse").innerHTML=ueH+Object.entries(by).sort((a,b)=>a[1].p/a[1].n-b[1].p/b[1].n).map(([k,v])=>barLine(k.replace(/^Cas : /,"Cas · "),Math.round(100*v.p/v.n))).join("");
   const wrong=done.filter(x=>!x.res.ok);
   $("#revt").textContent=wrong.length?`Corrections des ${wrong.length} question${wrong.length>1?"s":""} à revoir`:"Toutes les réponses sont justes";
-  $("#review").innerHTML=wrong.map(x=>{const q=x.q;let li;if(q.t==="vf")li=`<li class="g">Réponse attendue : ${q.r?"Vrai":"Faux"}</li><li class="x">Ta réponse : ${x.ans.has(1)?"Vrai":"Faux"}</li>`;else li=q.o.map((o,i)=>{const g=q.r.includes(i),on=x.ans.has(i);return `<li class="${g?"g":on?"x":""}">${esc(o)}${g&&!on?" (oubliée)":""}${!g&&on?" (cochée à tort)":""}</li>`}).join("");return `<div class="rev"><span class="tag">${esc(q.c.titre)}</span>${q.svg?ecgBox(q):""}<p class="q">${esc(q.q)}</p><ul>${li}</ul><p>${esc(q.e)}</p><div class="rep" data-w="${wrong.indexOf(x)}"><button class="lnk" data-rep>Signaler une erreur</button></div></div>`}).join("");
+  $("#review").innerHTML=wrong.map(x=>{const q=x.q;let li;if(q.t==="vf")li=`<li class="g">Réponse attendue : ${q.r?"Vrai":"Faux"}</li><li class="x">Ta réponse : ${!x.ans.size?"aucune":x.ans.has(1)?"Vrai":"Faux"}</li>`;else li=q.o.map((o,i)=>{const g=q.r.includes(i),on=x.ans.has(i);return `<li class="${g?"g":on?"x":""}">${esc(o)}${g&&!on?" (oubliée)":""}${!g&&on?" (cochée à tort)":""}</li>`}).join("");return `<div class="rev"><span class="tag">${esc(q.c.titre)}</span>${q.svg?ecgBox(q):""}<p class="q">${esc(q.q)}</p><ul>${li}</ul><p>${esc(q.e)}</p><div class="rep" data-w="${wrong.indexOf(x)}"><button class="lnk" data-rep>Signaler une erreur</button></div></div>`}).join("");
   S.wrong=wrong;
   const nd=dueIds().length;
   $("#redo").textContent=nd?`Révision du jour (${nd})`:"Revoir mes erreurs";
   $("#redo").hidden=!srIds().length;
   renderKpis();show("results");
 }
-$("#again").addEventListener("click",()=>{renderPick();show("setup");refresh()});
+$("#again").addEventListener("click",()=>{renderUrgs();renderPick();show("setup");refresh()});
 $("#redo").addEventListener("click",()=>{mode="rev";$("#revall").checked=!dueIds().length;renderPick();show("setup");refresh()});
+
+/* ---------- Partiel blanc : structure de l'évaluation S1 de la promotion 2025-2027 ---------- */
+const PART=[
+ {id:"p21",ue:"UE 2.1",lab:"UE 2.1 · Biophysique et biologie cellulaire",min:60,sec:[
+  {ue:"UE 2.1",n:14,c:["biomol","canaux","signal","mort","vieil"]},
+  {ue:"UE 2.1",n:4,c:["gaz","ecg","explo"]}]},
+ {id:"p22",ue:"UE 2.2",lab:"UE 2.2 · Physiologie",min:60,sec:[
+  {ue:"UE 2.2",n:18,c:["circ","respi","milieu","sn","phosca"]}]},
+ {id:"p23",ue:"UE 2.3 à 4.4",lab:"UE 2.3, 2.4, 3.1 et 4.4 · Pharmacologie, techniques, vigilances",min:180,sec:[
+  {ue:"UE 2.3",n:8,c:["pharmagen"],gen:2,k:["cas_cordarone","cas_multimod"]},
+  {ue:"UE 2.4",n:14,c:["morph","curares","halog","hypno","cardio","hofmann","ident_hypno","ident_morph","ident_cur","ident_divers"],k:["cas_decura","cas_hm","cas_ana"]},
+  {ue:"UE 3.1",n:14,c:["gene","respi_mat","accueil","iot","vm","postures"],k:["cas_capno","cas_resid","cas_cesar"]},
+  {ue:"UE 4.4",n:10,c:["transf","hemovig","pv","mv","radio"],k:["cas_deshoc","cas_hemol","cas_itcb"]}]},
+ {id:"p33",ue:"UE 3.3",lab:"UE 3.3.1 et 3.3.2 · Anesthésie selon la chirurgie et le terrain",min:120,sec:[
+  {ue:"UE 3.3.1",n:13,c:["neuro","ophtalmo"],k:["cas_hed","cas_roc","cas_assise","cas_trend"]},
+  {ue:"UE 3.3.2",n:14,c:["age","ih","irc","mtev","epilep"],k:["cas_bpco","cas_obese","cas_hta","cas_cirrh","cas_age","cas_aod","cas_parkepi"],nk:2}]}];
+const partN=p=>p.sec.reduce((s,x)=>s+x.n,0);
+let part="libre";
+const hm=m=>m>=60?`${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}`:`${m} min`;
+const curPart=()=>mode==="exam"&&part!=="libre"?PART.find(p=>p.id===part):null;
+const partMin=p=>Math.round(p.min*(+$("#ptime").value));
+function renderParts(){
+  $("#parts").innerHTML=PART.map(p=>`<button class="pcard" data-p="${p.id}"><b>${esc(p.lab)}</b><span>${partN(p)} questions · ${hm(p.min)}</span></button>`).join("")+`<button class="pcard" data-p="libre"><b>Examen libre</b><span>Tu choisis les cours et le nombre de questions</span></button>`;
+}
+const wrapQ=(q,ue)=>({q,ue,perm:q.t==="vf"?null:shuf(q.o.map((_,i)=>i)),ans:new Set(),done:false,res:null});
+function buildPart(p){
+  const out=[];
+  for(const s of p.sec){
+    const qs=[],by=id=>DATA.find(c=>c.id===id);
+    for(const id of shuf(s.k||[]).slice(0,s.nk||1)){const c=by(id);if(c&&qs.length+c.questions.length<=s.n)qs.push(c.questions.slice())}
+    let left=s.n-qs.reduce((t,u)=>t+u.length,0);
+    if(s.gen)for(const k of shuf(["bolus","debit","dil","demi","vd"]).slice(0,s.gen)){qs.push([GENS[k]()]);left--}
+    // tirage réparti : un tour de tous les cours avant d'en reprendre un
+    const piles=shuf(s.c.map(by).filter(Boolean)).map(c=>shuf(c.questions));
+    for(let i=0;left>0&&piles.some(x=>x.length);i++){const x=piles[i%piles.length];if(x.length){qs.push([x.pop()]);left--}}
+    out.push(...shuf(qs).flat().map(q=>wrapQ(q,s.ue)));
+  }
+  return out;
+}
+/* le partiel en cours est gardé sur l'appareil : on peut fermer et reprendre, le chronomètre continue */
+const PK="iadeqcmP";
+function savePart(){if(!S||!S.part)return;try{localStorage.setItem(PK,JSON.stringify({p:S.part.id,t0:S.t0,end:S.end,i:S.i,it:S.items.map(x=>({id:x.q.gen?null:x.q.id,g:x.q.gen?Object.assign({},x.q,{c:null,ck:Object.keys(CAT).find(k=>CAT[k]===x.q.c)}):undefined,u:x.ue,m:x.perm,a:[...x.ans]}))}))}catch(e){}}
+function dropPart(){try{localStorage.removeItem(PK)}catch(e){}}
+function loadPart(){
+  try{
+    const d=JSON.parse(localStorage.getItem(PK)||"null");if(!d)return null;
+    const p=PART.find(x=>x.id===d.p);if(!p)return null;
+    const items=d.it.map(x=>{let q=x.id?BYID[x.id]:x.g;if(!q)throw 0;if(x.g)q=Object.assign(x.g,{c:CAT[x.g.ck]});return{q,ue:x.u,perm:x.m,ans:new Set(x.a),done:false,res:null}});
+    return{items,i:d.i,mode:"exam",src:"exam",part:p,t0:d.t0,end:d.end};
+  }catch(e){dropPart();return null}
+}
+function resumeInfo(){
+  const d=mode==="exam"?loadPart():null,e=$("#resume");e.hidden=!d;if(!d)return;
+  const left=Math.round((d.end-Date.now())/60000),n=d.items.filter(x=>x.ans.size).length;
+  $("#restxt").textContent=`${d.part.lab} : ${n} question${n>1?"s":""} répondue${n>1?"s":""} sur ${d.items.length}, ${left>0?`${hm(left)} restantes`:"temps écoulé"}.`;
+  $("#resgo").textContent=left>0?"Reprendre":"Voir le résultat";
+}
+function startPart(s){S=s;show("quiz");clearInterval(timerId);timerId=setInterval(tick,1000);if(Date.now()>=S.end){finish();return}tick();renderQ()}
+$("#parts").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(b){part=b.dataset.p;refresh()}});
+$("#ptime").addEventListener("change",()=>refresh());
+$("#resgo").addEventListener("click",()=>{const d=loadPart();if(d)startPart(d);else refresh()});
+$("#resdel").addEventListener("click",()=>{dropPart();refresh()});
+
+/* ---------- Situations d'urgence pas à pas ---------- */
+let URG=[],ur=null;
+const EXP=()=>{const l=[...document.querySelectorAll("#urgs [aria-pressed=true]")];return l.length?l[0].dataset.u:null};
+function renderUrgs(){
+  $("#urgs").innerHTML=URG.map((u,i)=>{const b=(store.ur||{})[u.id];return `<button class="pcard" data-u="${u.id}" aria-pressed="${i===0}"><b>${esc(u.titre)}</b><span>${b?`Meilleur score ${String(b.best).replace(".",",")} / 20`:"Pas encore jouée"}</span></button>`}).join("");
+}
+$("#urgs").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(!b)return;document.querySelectorAll("#urgs .pcard").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+function startUrg(){
+  const u=URG.find(x=>x.id===EXP())||URG[0];
+  ur={u,i:0,g:80,log:[],sel:new Set(),done:false};
+  S={urg:true,items:[]};prepStep();show("quiz");clearInterval(timerId);$("#timer").textContent="";renderUrg();
+}
+function prepStep(){
+  const s=ur.u.steps[ur.i];ur.sel=new Set();ur.done=false;ur.perm=shuf((s.o||s.m).map((_,k)=>k));ur.g0=ur.g;
+  ur.v=Object.assign({},ur.g>=60?s.v:s.w);ur.tr=null;
+  if(s.tr){const [t,k]=s.tr.split(":");
+    if(t==="ecg"){const r=ECG.svg(k);ur.tr=r.svg;ur.v=Object.assign({"FC":String(r.fc)},ur.v,{"FC":String(r.fc)})}
+    else{const r=VENT.capSvg(k);ur.tr=r.svg;ur.v=Object.assign({},ur.v,{"EtCO₂":r.et+" mmHg"})}}
+}
+const gLab=g=>g>=60?["favorable","var(--ok)"]:g>=30?["incertain","var(--amb)"]:["engagé","var(--ko)"];
+function renderUrg(){
+  const {u,i}=ur,s=u.steps[i],n=u.steps.length,[gl,gc]=gLab(ur.g);
+  $("#count").textContent=`Étape ${i+1} / ${n}`;
+  $("#segs").className="prog";$("#segs").innerHTML=u.steps.map((_,k)=>`<i class="${ur.log[k]?(ur.log[k].p===1?"g":ur.log[k].p?"p":"b"):k===i?"c":""}"></i>`).join("");
+  $("#legend").innerHTML=`<span style="--c:var(--ok)">bonne décision</span><span style="--c:var(--amb)">incomplète</span><span style="--c:var(--ko)">délétère</span>`;
+  let h=`<span class="tag">Situation d'urgence · ${esc(u.titre)}</span><span class="tag k">${s.m?"Une ou plusieurs réponses":"Une seule réponse"}</span>`;
+  h+=`<div class="vig"><b>${i?"Évolution":"Situation"}</b>${i?"":esc(u.ctx)+" "}${esc(s.t)}</div>`;
+  h+=`<div class="pst"><span>Pronostic : <b style="color:${gc}">${gl}</b></span><div class="bar"><i style="width:${ur.g}%;background:${gc}"></i></div></div>`;
+  h+=`<div class="scope">${Object.entries(ur.v).map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
+  if(ur.tr)h+=`<div class="ecg"><div class="ecgw">${ur.tr}</div></div>`;
+  h+=`<p class="q">${esc(s.q)}</p><div class="ans">`+ur.perm.map((oi,k)=>{
+    const on=ur.sel.has(oi),good=s.m?s.r.includes(oi):s.o[oi].s===2;let c=on?"on":"",st="";
+    if(ur.done){if(good&&on){c="good";st="Juste"}else if(good){c="miss";st=s.m?"À cocher":"À choisir"}else if(on){const half=!s.m&&s.o[oi].s===1;c=half?"miss":"bad";st=half?"Incomplet":"Faux"}}
+    return `<button class="a ${c}" data-v="${oi}" ${ur.done?"disabled":""}><span class="l">${L[k]}</span><span>${esc(s.m?s.m[oi]:s.o[oi].x)}</span>${st?`<span class="st">${st}</span>`:""}</button>`}).join("")+`</div>`;
+  if(ur.done){const l=ur.log[i],d=ur.g-ur.g0;
+    h+=`<div class="fb ${l.p===1?"ok":"ko"}"><b>${l.p===1?"Bonne décision":l.p?"Décision incomplète":"Mauvaise décision"} · ${String(l.p).replace(".",",")} point</b>${esc(l.f)}<br><i style="font-size:13.5px;opacity:.9">${d>0?"L'état du patient s'améliore.":d<0?"L'état du patient se dégrade.":l.p===1?"L'état du patient reste stable.":"Le pronostic reste engagé."}</i></div>`}
+  h+=`<div class="acts">${ur.done?`<button class="btn" id="unext">${i===n-1?"Voir l'issue":"Suite"}</button>`:`<button class="btn" id="uval" ${ur.sel.size?"":"disabled"}>Valider</button>`}</div>`;
+  $("#qcard").innerHTML=h;
+}
+function urgClick(e){
+  const s=ur.u.steps[ur.i],a=e.target.closest(".a");
+  if(a&&!ur.done){const v=+a.dataset.v;if(s.m){ur.sel.has(v)?ur.sel.delete(v):ur.sel.add(v)}else ur.sel=new Set([v]);renderUrg();return}
+  if(e.target.id==="uval"&&!ur.done){
+    let p,f;
+    if(s.m){const x=s.m.filter((_,k)=>s.r.includes(k)!==ur.sel.has(k)).length;p=Math.max(0,1-.5*x);f=s.e}
+    else{const o=s.o[[...ur.sel][0]];p=o.s/2;f=o.f;if(o.s<2)f+=" Meilleur choix : "+s.o.find(x=>x.s===2).x.replace(/^./,c=>c.toLowerCase())+"."}
+    ur.log[ur.i]={p,f,q:s.q};ur.g=Math.max(5,Math.min(100,ur.g+(p===1?10:p?-10:-25)));ur.done=true;renderUrg();return}
+  if(e.target.id==="unext"){if(ur.i<ur.u.steps.length-1){ur.i++;prepStep();renderUrg();window.scrollTo({top:0})}else urgFinish()}
+}
+function urgFinish(){
+  const u=ur.u,n=u.steps.length,pts=ur.log.reduce((t,x)=>t+x.p,0),note=Math.round(200*pts/n)/10,k=ur.g>=60?"bon":ur.g>=30?"moyen":"mauvais";
+  bumpStreak();if(!store.ur)store.ur={};const b=store.ur[u.id]||(store.ur[u.id]={n:0,best:0,last:0});b.n++;b.last=note;b.best=Math.max(b.best,note);save();
+  $("#sc").innerHTML=`${note.toFixed(1).replace(".",",")}<small> / 20</small>`;
+  $("#scd").textContent=`${u.titre} · ${n} décisions`;
+  const rb=$("#roast");rb.innerHTML="<b>L'issue pour le patient</b>";rb.style.background=k==="bon"?"var(--okl)":k==="moyen"?"var(--ambl)":"var(--kol)";rb.append(u.fin[k]);rb.hidden=false;
+  $("#bycourse").innerHTML=ur.log.map((x,i)=>`<div class="line" style="grid-template-columns:minmax(0,1fr) auto"><span>${i+1}. ${esc(x.q.replace(/ \(une ou plusieurs[^)]*\)/,""))}</span><b style="color:${x.p===1?"var(--ok)":x.p?"var(--amb)":"var(--ko)"}">${String(x.p).replace(".",",")}</b></div>`).join("");
+  $("#byt").textContent="Tes décisions";$("#revt").textContent="À retenir";
+  $("#review").innerHTML=`<div class="rev"><ul>${u.cles.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`+ur.log.map((x,i)=>x.p<1?`<div class="rev"><span class="tag">Étape ${i+1}</span><p class="q">${esc(x.q)}</p><p>${esc(x.f)}</p></div>`:"").join("");
+  $("#redo").hidden=true;S={items:[]};renderKpis();show("results");
+}
 
 /* ---------- Tableaux à remplir ---------- */
 function startTab(){
@@ -863,7 +1049,7 @@ function tabFinish(){
   $("#sc").innerHTML=`${note.toFixed(1).replace(".",",")}<small> / 20</small>`;
   $("#scd").textContent=`${c} case${c>1?"s":""} juste${c>1?"s":""} sur ${n} · ${S.res.length} tableau${S.res.length>1?"x":""}`;
   roast(note,$("#roast"));
-  $("#bycourse").innerHTML=S.res.slice().sort((a,b)=>a.p-b.p).map(x=>barLine(x.t.titre,Math.round(100*x.p))).join("");
+  $("#byt").textContent="Par tableau";$("#bycourse").innerHTML=S.res.slice().sort((a,b)=>a.p-b.p).map(x=>barLine(x.t.titre,Math.round(100*x.p))).join("");
   const bad=S.res.filter(x=>x.p<.99);
   $("#revt").textContent=bad.length?"Cases à revoir":"Tous les tableaux sont justes";
   $("#review").innerHTML=bad.map(x=>`<div class="rev"><span class="tag">${esc(x.t.titre)}</span><ul>${x.rows.flatMap((r,i)=>x.t.cols.map((col,j)=>{const v=x.ans[i+"_"+j];return v===r[j+1]?"":`<li class="x">${esc(r[0])} · ${esc(col)} : ${v?esc(v):"(vide)"} <span style="color:var(--ok)">→ ${esc(r[j+1])}</span></li>`})).join("")}</ul></div>`).join("");
@@ -906,6 +1092,8 @@ function renderStats(){
   h+=`<div class="panel"><h2>Interprétation ECG</h2>${es?barLine(`Tous tracés confondus (${es.s} tracés)`,Math.round(100*es.c/es.s))+(ew.length?`<p class="note" style="margin:10px 0 4px">Tracés les moins bien reconnus</p>`+ew.map(([n,p,k])=>barLine(`${n} (${k})`,p)).join(""):""):`<p class="empty">Aucun tracé interprété pour l'instant.</p>`}</div>`;
   const vs=store.st.vent,vw=Object.entries(store.er).filter(([k,v])=>VENT.R[k]&&v.s>=2).map(([k,v])=>[VENT.R[k].n,Math.round(100*v.c/v.s),v.s]).sort((a,b)=>a[1]-b[1]).slice(0,6);
   h+=`<div class="panel"><h2>Capnographie et pressions</h2>${vs?barLine(`Toutes courbes confondues (${vs.s} courbes)`,Math.round(100*vs.c/vs.s))+(vw.length?`<p class="note" style="margin:10px 0 4px">Courbes les moins bien reconnues</p>`+vw.map(([n,p,k])=>barLine(`${n} (${k})`,p)).join(""):""):`<p class="empty">Aucune courbe interprétée pour l'instant.</p>`}</div>`;
+  const pa=(store.pa||[]).slice(-6).reverse();
+  h+=`<h2 style="margin-top:18px">Partiels blancs et urgences</h2>${pa.length?pa.map(x=>barLine(`${new Date(x.d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} · ${(PART.find(p=>p.id===x.p)||{}).ue||""} · ${String(x.n).replace(".",",")} / 20`,Math.round(5*x.n))).join(""):`<p class="empty">Aucun partiel blanc rendu pour l'instant.</p>`}${URG.filter(u=>store.ur[u.id]).map(u=>barLine(`Urgence · ${u.titre} · meilleur score`,Math.round(5*store.ur[u.id].best))).join("")}`;
   const cs=store.st.calc,tbs=TABLES.filter(t=>store.tb[t.id]);
   h+=`<h2 style="margin-top:18px">Calculs et tableaux</h2>${cs?barLine(`Calculs de doses (${cs.s} exercices)`,Math.round(100*cs.c/cs.s)):`<p class="empty">Aucun calcul fait pour l'instant.</p>`}${tbs.map(t=>barLine(`${t.titre} · meilleur score`,store.tb[t.id].best)).join("")}</div></div>`;
   h+=`<div class="panel"><h2>Sauvegarde de ta progression</h2><p class="note" style="margin:0 0 12px">Pour passer d'un appareil à l'autre ou garder une copie : exporte un fichier, puis importe-le sur l'autre appareil. L'import fusionne avec la progression déjà présente, sans rien effacer.</p><div class="acts" style="justify-content:flex-start;margin-top:0"><button class="btn sec" id="expo">Exporter ma progression</button><button class="btn sec" id="impo">Importer un fichier</button><input type="file" id="impf" accept=".json,application/json" hidden></div><p class="note" id="impmsg" role="status"></p></div>`;
